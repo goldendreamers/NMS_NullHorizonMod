@@ -137,12 +137,13 @@ class StoryDirector:
             return (
                 "Running does not make you safe. Hunters still arrive, one at a time, with a long null interval between them. "
                 "Iris, Keel, and Vess leave with you. A new star system is the way out, and the crew calls it a quiet star. "
+                "Sable keeps your name in the margin, off the lattice index. "
                 "You can change to fighting at any time."
             )
         if self.branch_choice == "fight":
             return (
                 "Hold this sector and leave a haven standing. "
-                "The lattice then strikes back in heavier waves, and each wave has to be destroyed. "
+                "The lattice then strikes back in heavier waves, refiles you after each one, and each wave has to be destroyed. "
                 "You can change to running at any time. "
                 "Iris keeps the archives, Keel watches orbit, and Vess keeps the havens."
             )

@@ -203,8 +203,8 @@
 		</Property>
 		<Property name="Table" value="TkLocalisationEntry" _id="NH_PURSUE_DESC_1">
 			<Property name="Id" value="NH_PURSUE_DESC_1" />
-			<Property name="English" value="Running does not stop the lattice. One hunter, then a null interval, then another. Three hunters. They are slower than a fight." />
-			<Property name="USEnglish" value="Running does not stop the lattice. One hunter, then a null interval, then another. Three hunters. They are slower than a fight." />
+			<Property name="English" value="Running does not stop the lattice. Sable calls the gap a borrowed quiet. One hunter, then a null interval, then another. Three hunters. They are slower than a fight." />
+			<Property name="USEnglish" value="Running does not stop the lattice. Sable calls the gap a borrowed quiet. One hunter, then a null interval, then another. Three hunters. They are slower than a fight." />
 		</Property>
 		<Property name="Table" value="TkLocalisationEntry" _id="NH_PURSUE_OBJ">
 			<Property name="Id" value="NH_PURSUE_OBJ" />
@@ -238,8 +238,8 @@
 		</Property>
 		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_DESC_1">
 			<Property name="Id" value="NH_EVAC_DESC_1" />
-			<Property name="English" value="Iris, Keel, and Vess will not stay behind. Bring all three aboard, then warp to a new star system while one more hunter is still late." />
-			<Property name="USEnglish" value="Iris, Keel, and Vess will not stay behind. Bring all three aboard, then warp to a new star system while one more hunter is still late." />
+			<Property name="English" value="Sable stamps the manifest and will not write the star's name. Iris, Keel, and Vess board at the muster buoy, a radio mast. Then you warp, with one hunter still late." />
+			<Property name="USEnglish" value="Sable stamps the manifest and will not write the star's name. Iris, Keel, and Vess board at the muster buoy, a radio mast. Then you warp, with one hunter still late." />
 		</Property>
 		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_OBJ">
 			<Property name="Id" value="NH_EVAC_OBJ" />
@@ -300,6 +300,141 @@
 			<Property name="Id" value="NH_EVAC_MSG_WARP" />
 			<Property name="English" value="Warp to a new star system with Iris, Keel, and Vess aboard" />
 			<Property name="USEnglish" value="Warp to a new star system with Iris, Keel, and Vess aboard" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_SABLE_TITLE">
+			<Property name="Id" value="NH_EVAC_SABLE_TITLE" />
+			<Property name="English" value="SABLE // MANIFEST" />
+			<Property name="USEnglish" value="SABLE // MANIFEST" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_SABLE_TEXT">
+			<Property name="Id" value="NH_EVAC_SABLE_TEXT" />
+			<Property name="English" value="Three names. One hull. I will not write the star. Ask your contact what the crew calls it. I will only write that you left." />
+			<Property name="USEnglish" value="Three names. One hull. I will not write the star. Ask your contact what the crew calls it. I will only write that you left." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_IRIS_OPT">
+			<Property name="Id" value="NH_EVAC_IRIS_OPT" />
+			<Property name="English" value="Call Iris aboard" />
+			<Property name="USEnglish" value="Call Iris aboard" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_MSG_BUOY">
+			<Property name="Id" value="NH_EVAC_MSG_BUOY" />
+			<Property name="English" value="Reach the radio mast. Sable calls it the muster buoy." />
+			<Property name="USEnglish" value="Reach the radio mast. Sable calls it the muster buoy." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SABLE_TITLE_1">
+			<Property name="Id" value="NH_SABLE_TITLE_1" />
+			<Property name="English" value="Null Horizon: Sable" />
+			<Property name="USEnglish" value="Null Horizon: Sable" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SABLE_SUB_1">
+			<Property name="Id" value="NH_SABLE_SUB_1" />
+			<Property name="English" value="Clerk of the margin" />
+			<Property name="USEnglish" value="Clerk of the margin" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SABLE_DESC_1">
+			<Property name="Id" value="NH_SABLE_DESC_1" />
+			<Property name="English" value="Sable keeps a paper margin the lattice cannot index. Open her hail when you want to know how you are filed. She will not draw a route." />
+			<Property name="USEnglish" value="Sable keeps a paper margin the lattice cannot index. Open her hail when you want to know how you are filed. She will not draw a route." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SABLE_OBJ">
+			<Property name="Id" value="NH_SABLE_OBJ" />
+			<Property name="English" value="MARGIN // Hear the clerk" />
+			<Property name="USEnglish" value="MARGIN // Hear the clerk" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SABLE_MSG">
+			<Property name="Id" value="NH_SABLE_MSG" />
+			<Property name="English" value="Answer Sable, clerk of the margin" />
+			<Property name="USEnglish" value="Answer Sable, clerk of the margin" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SABLE_TITLE">
+			<Property name="Id" value="NH_SABLE_TITLE" />
+			<Property name="English" value="SABLE // THE MARGIN" />
+			<Property name="USEnglish" value="SABLE // THE MARGIN" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SABLE_TEXT">
+			<Property name="Id" value="NH_SABLE_TEXT" />
+			<Property name="English" value="Sable. I do not work for the lattice, and I do not fly your ship. I file the people it has not named. You are in the margin. That is a kindness and a warning." />
+			<Property name="USEnglish" value="Sable. I do not work for the lattice, and I do not fly your ship. I file the people it has not named. You are in the margin. That is a kindness and a warning." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_BORROW_MSG">
+			<Property name="Id" value="NH_BORROW_MSG" />
+			<Property name="English" value="Sable is on the margin frequency." />
+			<Property name="USEnglish" value="Sable is on the margin frequency." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_BORROW_TITLE">
+			<Property name="Id" value="NH_BORROW_TITLE" />
+			<Property name="English" value="SABLE // BORROWED QUIET" />
+			<Property name="USEnglish" value="SABLE // BORROWED QUIET" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_BORROW_TEXT">
+			<Property name="Id" value="NH_BORROW_TEXT" />
+			<Property name="English" value="The quiet you are standing in is borrowed. Spend it. A hunter is already late, which is not the same as gone." />
+			<Property name="USEnglish" value="The quiet you are standing in is borrowed. Spend it. A hunter is already late, which is not the same as gone." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_BORROW_OPT">
+			<Property name="Id" value="NH_BORROW_OPT" />
+			<Property name="English" value="Spend the quiet" />
+			<Property name="USEnglish" value="Spend the quiet" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_LAT2_MSG">
+			<Property name="Id" value="NH_LAT2_MSG" />
+			<Property name="English" value="The lattice is rewriting your file." />
+			<Property name="USEnglish" value="The lattice is rewriting your file." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_LAT2_TITLE">
+			<Property name="Id" value="NH_LAT2_TITLE" />
+			<Property name="English" value="SUBJUGATOR // REFILED" />
+			<Property name="USEnglish" value="SUBJUGATOR // REFILED" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_LAT2_TEXT">
+			<Property name="Id" value="NH_LAT2_TEXT" />
+			<Property name="English" value="Flankers are gone. I have refiled you. You are no longer a rumor." />
+			<Property name="USEnglish" value="Flankers are gone. I have refiled you. You are no longer a rumor." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_LAT2_OPT">
+			<Property name="Id" value="NH_LAT2_OPT" />
+			<Property name="English" value="Stay unlisted" />
+			<Property name="USEnglish" value="Stay unlisted" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_LAT3_MSG">
+			<Property name="Id" value="NH_LAT3_MSG" />
+			<Property name="English" value="The lattice is rewriting your file again." />
+			<Property name="USEnglish" value="The lattice is rewriting your file again." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_LAT3_TITLE">
+			<Property name="Id" value="NH_LAT3_TITLE" />
+			<Property name="English" value="SUBJUGATOR // COST" />
+			<Property name="USEnglish" value="SUBJUGATOR // COST" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_LAT3_TEXT">
+			<Property name="Id" value="NH_LAT3_TEXT" />
+			<Property name="English" value="The gunships are scrap. You are costing me. I have no column for that." />
+			<Property name="USEnglish" value="The gunships are scrap. You are costing me. I have no column for that." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_LAT3_OPT">
+			<Property name="Id" value="NH_LAT3_OPT" />
+			<Property name="English" value="Stay unlisted" />
+			<Property name="USEnglish" value="Stay unlisted" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_LAT4_MSG">
+			<Property name="Id" value="NH_LAT4_MSG" />
+			<Property name="English" value="The lattice has lost the page." />
+			<Property name="USEnglish" value="The lattice has lost the page." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_LAT4_TITLE">
+			<Property name="Id" value="NH_LAT4_TITLE" />
+			<Property name="English" value="SUBJUGATOR // UNLISTED" />
+			<Property name="USEnglish" value="SUBJUGATOR // UNLISTED" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_LAT4_TEXT">
+			<Property name="Id" value="NH_LAT4_TEXT" />
+			<Property name="English" value="The harvester is quiet. You are not in the index. I dislike that." />
+			<Property name="USEnglish" value="The harvester is quiet. You are not in the index. I dislike that." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_LAT4_OPT">
+			<Property name="Id" value="NH_LAT4_OPT" />
+			<Property name="English" value="Stay unlisted" />
+			<Property name="USEnglish" value="Stay unlisted" />
 		</Property>
 		<Property name="Table" value="TkLocalisationEntry" _id="NH_SURVEY_OSD">
 			<Property name="Id" value="NH_SURVEY_OSD" />

@@ -63,6 +63,7 @@ class TestExtractedNullHorizonCore(unittest.TestCase):
         self.assertIn("change to fighting", story.general_direction().lower())
         self.assertIn("null interval", story.general_direction().lower())
         self.assertIn("quiet star", story.general_direction().lower())
+        self.assertIn("Sable", story.general_direction())
 
     def test_memory_keeps_player_choice_until_the_game_changes(self) -> None:
         mem = TravelerMemory(path=None)
@@ -119,6 +120,12 @@ class TestExtractedNullHorizonCore(unittest.TestCase):
         from null_horizon.proc_structures import quiet_star_for_seed, one_rumor
         self.assertEqual(quiet_star_for_seed(7), quiet_star_for_seed(7))
         self.assertIn("quiet star", one_rumor(7, 4).lower())
+        from null_horizon.proc_structures import margin_file_for_seed
+        self.assertEqual(margin_file_for_seed(7), margin_file_for_seed(7))
+        self.assertIn("margin file", one_rumor(7, 3).lower())
+        self.assertIn('MissionID" value="NH_SABLE"', xml)
+        self.assertIn("SE_NH_MUSTER", xml)
+        self.assertIn("You are no longer a rumor.", mod.build_loctable_mxml())
 
     def test_lexicon_incremental_translation(self) -> None:
         lex = AlienLexicon()

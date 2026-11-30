@@ -56,10 +56,23 @@ def quiet_star_for_seed(seed: int) -> str:
     )
 
 
+def margin_file_for_seed(seed: int) -> str:
+    """Sable's paper code for this traveler. The lattice does not get a copy."""
+    rng = random.Random((seed & 0xFFFFFFFF) ^ 0x4D415247)
+    syllable = "".join(rng.choice(_SYLLABLES) for _ in range(2))
+    number = rng.randint(10, 99)
+    return (
+        f"Sable's margin file for you is UL-{syllable}-{number}. "
+        "She will not say what the letters weigh."
+    )
+
+
 def one_rumor(seed: int, turn: int) -> str:
     sites = structures_for_seed(seed)
     if not sites:
         return ""
+    if turn % 5 == 3:
+        return margin_file_for_seed(seed)
     if turn % 5 == 4:
         return quiet_star_for_seed(seed)
     return sites[turn % len(sites)].rumor

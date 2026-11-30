@@ -7,8 +7,8 @@ An AI-made mission mod for No Man's Sky. It adds the Null Horizon story on top o
 ## What you play
 
 - **The Ultimatum.** Run, or stand and fight. You can change that later from Change Protocol.
-- **Ghost Run.** You are not safe. Three hunters arrive one at a time. The long gap between them is the null interval. Then Iris, Keel, and Vess come aboard and you warp to a new star system. The crew calls that system a quiet star.
-- **Stand & Fight.** Clear the first squadron, break a monolith cipher, plant a haven. The lattice then speaks. The only way on is to fight it. Flankers, a gunship wing, a harvester, then the swarm. Destroy each wave.
+- **Ghost Run.** You are not safe. Three hunters arrive one at a time. The long gap between them is the null interval. Sable, who keeps a paper margin the lattice cannot index, calls the first gap borrowed quiet. Then she stamps a manifest she refuses to finish, Iris, Keel, and Vess meet you at a radio mast, and you warp to a new star system. The crew calls that system a quiet star. Sable will not write the name. Ask the contact.
+- **Stand & Fight.** Clear the first squadron, break a monolith cipher, plant a haven. The lattice then speaks. The only way on is to fight it. Flankers, a gunship wing, a harvester, then the swarm. After each wave it loses, it refiles you. Destroy each wave.
 - **Field marks and orbit.** Wreck, cache, spire, radio mast, boundary stone, trade spur, plus an orbital dock and a derelict hull.
 - **Three hails.** Iris keeps the archives, Keel watches the docks, Vess keeps the havens. Open them from the log. They do not pop on their own.
 - **Sanctuary gate.** Both endings still lead to a planetary portal.

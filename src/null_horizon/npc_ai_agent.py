@@ -199,7 +199,7 @@ class NPCAIAgent:
             f"STRICT RULES:\n"
             f"1. Keep the {race}'s identity and mood from the original text; NEVER turn them into a 'Sentinel' or 'Guard' unless the original text mentions Sentinels.\n"
             f"2. {fmt_rule}\n"
-            f"3. Give only the general direction above. Do not list steps, coordinates, or later chapters. If you remember the traveler, use their name once. Name at most one of Iris, Keel, or Vess, and only when it fits.\n"
+            f"3. Give only the general direction above. Do not list steps, coordinates, or later chapters. If you remember the traveler, use their name once. Name at most one of Iris, Keel, Vess, or Sable, and only when it fits. Sable files people in the margin and does not give routes.\n"
             f"4. Output {self.config.max_reply_chars} chars max. No XML tags, no IDs like 'NH_ACT', and do NOT wrap the whole output in quotation marks."
         )
 

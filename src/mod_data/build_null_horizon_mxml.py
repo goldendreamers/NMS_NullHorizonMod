@@ -81,7 +81,7 @@ LOC_ENTRIES: list[tuple[str, str]] = [
     ("NH_PURSUE_SUB_1", "It still comes"),
     (
         "NH_PURSUE_DESC_1",
-        "Running does not stop the lattice. One hunter, then a null interval, then another. Three hunters. They are slower than a fight.",
+        "Running does not stop the lattice. Sable calls the gap a borrowed quiet. One hunter, then a null interval, then another. Three hunters. They are slower than a fight.",
     ),
     ("NH_PURSUE_OBJ", "SLOW SWEEP // Outlast the null interval"),
     ("NH_PURSUE_MSG_1", "Null interval. The first hunter is still catching up."),
@@ -91,7 +91,7 @@ LOC_ENTRIES: list[tuple[str, str]] = [
     ("NH_EVAC_SUB_1", "Leave with the crew"),
     (
         "NH_EVAC_DESC_1",
-        "Iris, Keel, and Vess will not stay behind. Bring all three aboard, then warp to a new star system while one more hunter is still late.",
+        "Sable stamps the manifest and will not write the star's name. Iris, Keel, and Vess board at the muster buoy, a radio mast. Then you warp, with one hunter still late.",
     ),
     ("NH_EVAC_OBJ", "QUIET STAR // Warp out with the crew"),
     ("NH_EVAC_MSG", "Answer the crew. All three leave with you."),
@@ -105,6 +105,36 @@ LOC_ENTRIES: list[tuple[str, str]] = [
     ("NH_EVAC_VESS_TEXT", "Vess. The haven is empty. Three of us, one hull. Find us a quiet star."),
     ("NH_EVAC_WARP_OPT", "Warp out with the crew"),
     ("NH_EVAC_MSG_WARP", "Warp to a new star system with Iris, Keel, and Vess aboard"),
+    ("NH_EVAC_SABLE_TITLE", "SABLE // MANIFEST"),
+    ("NH_EVAC_SABLE_TEXT", "Three names. One hull. I will not write the star. Ask your contact what the crew calls it. I will only write that you left."),
+    ("NH_EVAC_IRIS_OPT", "Call Iris aboard"),
+    ("NH_EVAC_MSG_BUOY", "Reach the radio mast. Sable calls it the muster buoy."),
+    ("NH_SABLE_TITLE_1", "Null Horizon: Sable"),
+    ("NH_SABLE_SUB_1", "Clerk of the margin"),
+    (
+        "NH_SABLE_DESC_1",
+        "Sable keeps a paper margin the lattice cannot index. Open her hail when you want to know how you are filed. She will not draw a route.",
+    ),
+    ("NH_SABLE_OBJ", "MARGIN // Hear the clerk"),
+    ("NH_SABLE_MSG", "Answer Sable, clerk of the margin"),
+    ("NH_SABLE_TITLE", "SABLE // THE MARGIN"),
+    ("NH_SABLE_TEXT", "Sable. I do not work for the lattice, and I do not fly your ship. I file the people it has not named. You are in the margin. That is a kindness and a warning."),
+    ("NH_BORROW_MSG", "Sable is on the margin frequency."),
+    ("NH_BORROW_TITLE", "SABLE // BORROWED QUIET"),
+    ("NH_BORROW_TEXT", "The quiet you are standing in is borrowed. Spend it. A hunter is already late, which is not the same as gone."),
+    ("NH_BORROW_OPT", "Spend the quiet"),
+    ("NH_LAT2_MSG", "The lattice is rewriting your file."),
+    ("NH_LAT2_TITLE", "SUBJUGATOR // REFILED"),
+    ("NH_LAT2_TEXT", "Flankers are gone. I have refiled you. You are no longer a rumor."),
+    ("NH_LAT2_OPT", "Stay unlisted"),
+    ("NH_LAT3_MSG", "The lattice is rewriting your file again."),
+    ("NH_LAT3_TITLE", "SUBJUGATOR // COST"),
+    ("NH_LAT3_TEXT", "The gunships are scrap. You are costing me. I have no column for that."),
+    ("NH_LAT3_OPT", "Stay unlisted"),
+    ("NH_LAT4_MSG", "The lattice has lost the page."),
+    ("NH_LAT4_TITLE", "SUBJUGATOR // UNLISTED"),
+    ("NH_LAT4_TEXT", "The harvester is quiet. You are not in the index. I dislike that."),
+    ("NH_LAT4_OPT", "Stay unlisted"),
     # Shared Survey Prompt Hints
     ("NH_SURVEY_OSD", "SUBJUGATOR SIGNAL DETECTED"),
     ("NH_SURVEY_HUD", "Null Horizon Signal Sweep"),
@@ -548,14 +578,23 @@ def _strike_rewards() -> str:
 
 
 def _pursuit_mission() -> str:
-    """Three single hunters. A null interval, my name for the long gap, sits between them."""
+    """Three single hunters. Sable names the first gap borrowed quiet."""
+    borrow = _puzzle_option_xml(0, "NH_BORROW_OPT", "", [], "", False, True)
+    dialog = "\n".join([
+        _xml(3, '<Property name="Dialog" value="GcAlienPuzzleTable">'),
+        _xml(4, '<Property name="Table">'),
+        _puzzle_entry_xml("NH_BORROW_DLG", "NH_BORROW_TITLE", "NH_BORROW_TEXT", borrow, 0),
+        _xml(4, "</Property>"),
+        _xml(3, "</Property>"),
+    ])
     stages = "\n".join([
         _wait_stage(0, "45.000000", "NH_PURSUE_MSG_1"),
-        _pirate_stage(1, 1),
-        _wait_stage(2, "120.000000", "NH_PURSUE_MSG_2"),
-        _pirate_stage(3, 1),
-        _wait_stage(4, "180.000000", "NH_PURSUE_MSG_3"),
-        _pirate_stage(5, 1),
+        _hail_stage(1, "NH_BORROW_MSG", "NH_BORROW_DLG", True, "Borrowed quiet"),
+        _pirate_stage(2, 1),
+        _wait_stage(3, "120.000000", "NH_PURSUE_MSG_2"),
+        _pirate_stage(4, 1),
+        _wait_stage(5, "180.000000", "NH_PURSUE_MSG_3"),
+        _pirate_stage(6, 1),
     ])
     return _mission_xml(
         "NH_PURSUE",
@@ -564,9 +603,7 @@ def _pursuit_mission() -> str:
         "NH_PURSUE_DESC_%d",
         "NH_PURSUE_OBJ",
         "None",
-        _xml(3, '<Property name="Dialog" value="GcAlienPuzzleTable">') + "\n"
-        + _xml(4, '<Property name="Table" />') + "\n"
-        + _xml(3, "</Property>"),
+        dialog,
         _xml(3, '<Property name="ScanEvents" />'),
         _xml(3, '<Property name="Rewards" />'),
         stages,
@@ -574,12 +611,18 @@ def _pursuit_mission() -> str:
 
 
 def _swarm_mission() -> str:
-    """The lattice answers a haven. Each heavier wave has to be destroyed."""
+    """The lattice answers a haven, refiles you after each loss, and still has to be destroyed."""
     opt = _puzzle_option_xml(0, "NH_SUBJ_OPT", "", ["R_NH_STRIKE"], "", False, True)
+    stay2 = _puzzle_option_xml(0, "NH_LAT2_OPT", "", [], "", False, True)
+    stay3 = _puzzle_option_xml(0, "NH_LAT3_OPT", "", [], "", False, True)
+    stay4 = _puzzle_option_xml(0, "NH_LAT4_OPT", "", [], "", False, True)
     dialog = "\n".join([
         _xml(3, '<Property name="Dialog" value="GcAlienPuzzleTable">'),
         _xml(4, '<Property name="Table">'),
         _puzzle_entry_xml("NH_SUBJ_DLG", "NH_SUBJ_TITLE", "NH_SUBJ_TEXT", opt, 0),
+        _puzzle_entry_xml("NH_LAT2_DLG", "NH_LAT2_TITLE", "NH_LAT2_TEXT", stay2, 1),
+        _puzzle_entry_xml("NH_LAT3_DLG", "NH_LAT3_TITLE", "NH_LAT3_TEXT", stay3, 2),
+        _puzzle_entry_xml("NH_LAT4_DLG", "NH_LAT4_TITLE", "NH_LAT4_TEXT", stay4, 3),
         _xml(4, "</Property>"),
         _xml(3, "</Property>"),
     ])
@@ -587,13 +630,16 @@ def _swarm_mission() -> str:
         _hail_stage(0, "NH_SUBJ_MSG", "NH_SUBJ_DLG", True, "Subjugator"),
         _pirate_stage(1, 2),
         _destroy_wave_stage(2, "NH_SWARM_MSG_T2"),
-        _pirate_stage(3, 3),
-        _destroy_wave_stage(4, "NH_SWARM_MSG_T3"),
-        _pirate_stage(5, 3),
-        _destroy_wave_stage(6, "NH_SWARM_MSG_T4"),
-        _pirate_stage(7, 4),
-        _destroy_wave_stage(8, "NH_SWARM_MSG_T5"),
-        _chain_stage(9, "NH_FINALE", "Sanctuary gate"),
+        _hail_stage(3, "NH_LAT2_MSG", "NH_LAT2_DLG", True, "Refile"),
+        _pirate_stage(4, 3),
+        _destroy_wave_stage(5, "NH_SWARM_MSG_T3"),
+        _hail_stage(6, "NH_LAT3_MSG", "NH_LAT3_DLG", True, "Refile"),
+        _pirate_stage(7, 3),
+        _destroy_wave_stage(8, "NH_SWARM_MSG_T4"),
+        _hail_stage(9, "NH_LAT4_MSG", "NH_LAT4_DLG", True, "Refile"),
+        _pirate_stage(10, 4),
+        _destroy_wave_stage(11, "NH_SWARM_MSG_T5"),
+        _chain_stage(12, "NH_FINALE", "Sanctuary gate"),
     ])
     return _mission_xml(
         "NH_SWARM",
@@ -610,24 +656,42 @@ def _swarm_mission() -> str:
 
 
 def _evac_mission() -> str:
-    """Iris, then Keel, then Vess. One hull. A new star."""
+    """Sable stamps the leaving. The crew meets at a radio mast, then one hull jumps."""
+    to_iris = _puzzle_option_xml(0, "NH_EVAC_IRIS_OPT", "", [], "NH_EVAC_IRIS", False, False)
     to_keel = _puzzle_option_xml(0, "NH_EVAC_KEEL_OPT", "", [], "NH_EVAC_KEEL", False, False)
     to_vess = _puzzle_option_xml(0, "NH_EVAC_VESS_OPT", "", [], "NH_EVAC_VESS", False, False)
     leave = _puzzle_option_xml(0, "NH_EVAC_WARP_OPT", "", [], "", False, True)
     dialog = "\n".join([
         _xml(3, '<Property name="Dialog" value="GcAlienPuzzleTable">'),
         _xml(4, '<Property name="Table">'),
-        _puzzle_entry_xml("NH_EVAC_DLG", "NH_EVAC_IRIS_TITLE", "NH_EVAC_IRIS_TEXT", to_keel, 0),
-        _puzzle_entry_xml("NH_EVAC_KEEL", "NH_EVAC_KEEL_TITLE", "NH_EVAC_KEEL_TEXT", to_vess, 1),
-        _puzzle_entry_xml("NH_EVAC_VESS", "NH_EVAC_VESS_TITLE", "NH_EVAC_VESS_TEXT", leave, 2),
+        _puzzle_entry_xml("NH_EVAC_DLG", "NH_EVAC_SABLE_TITLE", "NH_EVAC_SABLE_TEXT", to_iris, 0),
+        _puzzle_entry_xml("NH_EVAC_IRIS", "NH_EVAC_IRIS_TITLE", "NH_EVAC_IRIS_TEXT", to_keel, 1),
+        _puzzle_entry_xml("NH_EVAC_KEEL", "NH_EVAC_KEEL_TITLE", "NH_EVAC_KEEL_TEXT", to_vess, 2),
+        _puzzle_entry_xml("NH_EVAC_VESS", "NH_EVAC_VESS_TITLE", "NH_EVAC_VESS_TEXT", leave, 3),
         _xml(4, "</Property>"),
+        _xml(3, "</Property>"),
+    ])
+    scans = "\n".join([
+        _xml(3, '<Property name="ScanEvents">'),
+        _scan_event_xml(0, "SE_NH_MUSTER", "FindBuildingClass", "RadioTower", "Proximity"),
         _xml(3, "</Property>"),
     ])
     stages = "\n".join([
         _hail_stage(0, "NH_EVAC_MSG", "NH_EVAC_DLG", True, "Crew muster"),
-        _pirate_stage(1, 1),
-        _warp_stage(2, "NH_EVAC_MSG_WARP"),
-        _chain_stage(3, "NH_FINALE", "Quiet star gate"),
+        _stage_wrap(1, "GcMissionSequenceStartScanEvent", "\n".join([
+            _xml(7, '<Property name="Table" value="GcScanEventTableType"><Property name="ScanTable" value="Tutorial" /></Property>'),
+            _xml(7, '<Property name="Event" value="SE_NH_MUSTER" />'),
+            _xml(7, '<Property name="Time" value="1.000000" />'),
+        ])),
+        _stage_wrap(2, "GcMissionSequenceGetToScanEvent", "\n".join([
+            _xml(7, '<Property name="Message" value="NH_EVAC_MSG_BUOY" />'),
+            _xml(7, '<Property name="Event" value="SE_NH_MUSTER" />'),
+            _xml(7, '<Property name="Distance" value="40.000000" />'),
+            _xml(7, '<Property name="EndEventWhenReached" value="true" />'),
+        ])),
+        _pirate_stage(3, 1),
+        _warp_stage(4, "NH_EVAC_MSG_WARP"),
+        _chain_stage(5, "NH_FINALE", "Quiet star gate"),
     ])
     return _mission_xml(
         "NH_EVAC",
@@ -637,7 +701,7 @@ def _evac_mission() -> str:
         "NH_EVAC_OBJ",
         "None",
         dialog,
-        _xml(3, '<Property name="ScanEvents" />'),
+        scans,
         _xml(3, '<Property name="Rewards" />'),
         stages,
     )
@@ -1168,10 +1232,11 @@ def build_modmissiontable_mxml() -> str:
     m_iris = _contact_mission("NH_NPC_IRIS", "NH_IRIS", empty_rewards)
     m_keel = _contact_mission("NH_NPC_KEEL", "NH_KEEL", empty_rewards)
     m_vess = _contact_mission("NH_NPC_VESS", "NH_VESS", empty_rewards)
+    m_sable = _contact_mission("NH_SABLE", "NH_SABLE", empty_rewards)
     m_pursue = _pursuit_mission()
     m_swarm = _swarm_mission()
     m_evac = _evac_mission()
-    missions = "\n".join([m1, m_sw, m_sites, m_orbit, m_iris, m_keel, m_vess, m_esc, m_fgt, m_pursue, m_swarm, m_evac, m_fin])
+    missions = "\n".join([m1, m_sw, m_sites, m_orbit, m_iris, m_keel, m_vess, m_sable, m_esc, m_fgt, m_pursue, m_swarm, m_evac, m_fin])
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<Data template="cGcMissionTable">\n'

@@ -12,9 +12,9 @@ This mod was made by AI (Cursor). Nimrod playtested the Ghost Run switch on a cr
 
 Null Horizon is a mission layer for No Man's Sky. You answer one hail and choose to run or to fight. You can change that choice later.
 
-Running does not make you safe. Three hunters still arrive, one at a time, with a long gap between them. That gap is the null interval. When the frontier work is done, Iris, Keel, and Vess come aboard the same hull and you warp to a new star system. The crew calls that system a quiet star.
+Running does not make you safe. Three hunters still arrive, one at a time, with a long gap between them. That gap is the null interval. Sable, clerk of the margin, calls the first gap borrowed quiet. She files people the lattice has not named, and she will not draw a route. When you leave, she stamps a manifest and refuses to write the star. Iris, Keel, and Vess meet you at a radio mast, then the same hull warps. The crew calls that system a quiet star.
 
-Standing and fighting plants a haven, and then the lattice answers. It speaks. The only way forward is to fight it. The waves get heavier: flankers, a gunship wing, a harvester, then the swarm. Destroy each wave. You do not get to skip one.
+Standing and fighting plants a haven, and then the lattice answers. It speaks. The only way forward is to fight it. The waves get heavier: flankers, a gunship wing, a harvester, then the swarm. After each wave it loses, it refiles you. Destroy each wave. You do not get to skip one.
 
 Both endings still reach a planetary portal, the sanctuary gate.
 
