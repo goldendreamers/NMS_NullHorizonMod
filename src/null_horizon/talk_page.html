@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Null Horizon contact</title>
+<style>
+  body { background:#0c1218; color:#d5e6ea; font:18px/1.45 "Segoe UI", sans-serif; margin:0; }
+  main { max-width:720px; margin:0 auto; padding:24px; }
+  h1 { font-size:22px; letter-spacing:0.04em; }
+  #log { min-height:260px; }
+  .you { color:#f0d8a8; }
+  .agent { color:#9ee7d8; }
+  .meta { color:#89a; font-size:15px; }
+  input, button { font:inherit; }
+  input { width:100%; box-sizing:border-box; padding:12px; background:#101820; color:#fff; border:1px solid #2a6; }
+  button { margin-top:10px; margin-right:8px; padding:8px 16px; background:#14302c; color:#d5e6ea; border:1px solid #2a6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Null Horizon contact</h1>
+  <p class="meta" id="meta">One local contact. A run is still hunted, only slower. The crew leaves on one hull.</p>
+  <div id="log"></div>
+  <input id="box" placeholder="Type what you want to say" autocomplete="off">
+  <button id="send" type="button">Send</button>
+  <button id="talk" type="button">Talk</button>
+</main>
+<script>
+const log = document.getElementById("log");
+const box = document.getElementById("box");
+const meta = document.getElementById("meta");
+
+function add(cls, text) {
+  const p = document.createElement("p");
+  p.className = cls;
+  p.textContent = text;
+  log.appendChild(p);
+}
+
+async function refresh() {
+  const res = await fetch("/status");
+  const data = await res.json();
+  const story = data.story || {};
+  const who = data.memory_name ? ("Remembered as " + data.memory_name + ". ") : "";
+  meta.textContent = who + (story.direction || "");
+}
+
+async function sendText(text) {
+  text = (text || "").trim();
+  if (!text) return;
+  add("you", text);
+  box.value = "";
+  const res = await fetch("/talk", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({text: text})
+  });
+  const data = await res.json();
+  add("agent", data.text || "");
+  if (data.note) add("meta", data.note);
+  if (window.speechSynthesis && data.text) {
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(data.text));
+  }
+  refresh();
+}
+
+document.getElementById("send").onclick = function () { sendText(box.value); };
+box.addEventListener("keydown", function (ev) {
+  if (ev.key === "Enter") sendText(box.value);
+});
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const talkBtn = document.getElementById("talk");
+if (!SR) {
+  talkBtn.hidden = true;
+} else {
+  const rec = new SR();
+  rec.lang = "en-US";
+  rec.onresult = function (ev) { sendText(ev.results[0][0].transcript); };
+  talkBtn.onclick = function () { rec.start(); };
+}
+refresh();
+</script>
+</body>
+</html>

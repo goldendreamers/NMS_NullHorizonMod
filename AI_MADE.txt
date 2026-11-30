@@ -1,0 +1,7 @@
+This mod was made by AI.
+
+Cursor wrote the missions, the local contact, and this package.
+Nimrod playtested the Ghost Run switch on a creative save.
+The lattice counterattack, the slow sweep, and the crew evacuation were added after that playtest and still need a full restart of No Man's Sky before they can be played.
+
+Do not remove this file from a public upload.

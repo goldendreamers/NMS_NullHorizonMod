@@ -1,0 +1,590 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Data template="cTkLocalisationTable">
+	<Property name="Table">
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ACT1_TITLE_1">
+			<Property name="Id" value="NH_ACT1_TITLE_1" />
+			<Property name="English" value="Null Horizon: The Ultimatum" />
+			<Property name="USEnglish" value="Null Horizon: The Ultimatum" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ACT1_SUB_1">
+			<Property name="Id" value="NH_ACT1_SUB_1" />
+			<Property name="English" value="Subjugator Triangulation Inbound" />
+			<Property name="USEnglish" value="Subjugator Triangulation Inbound" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ACT1_DESC_1">
+			<Property name="Id" value="NH_ACT1_DESC_1" />
+			<Property name="English" value="Encrypted Null Horizon telemetry locks onto your analog suit. Launch into space in your Starship to answer your Holo-Communicator and choose whether to Escape &amp; Keep Running or Stay &amp; Fight." />
+			<Property name="USEnglish" value="Encrypted Null Horizon telemetry locks onto your analog suit. Launch into space in your Starship to answer your Holo-Communicator and choose whether to Escape &amp; Keep Running or Stay &amp; Fight." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ACT1_OBJ">
+			<Property name="Id" value="NH_ACT1_OBJ" />
+			<Property name="English" value="ACT I // Answer Null Horizon Hail" />
+			<Property name="USEnglish" value="ACT I // Answer Null Horizon Hail" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ACT1_MSG_COMMS">
+			<Property name="Id" value="NH_ACT1_MSG_COMMS" />
+			<Property name="English" value="Launch into Space in your Starship to answer the Null Horizon Ultimatum [X]" />
+			<Property name="USEnglish" value="Launch into Space in your Starship to answer the Null Horizon Ultimatum [X]" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ACT1_OSD_COMMS">
+			<Property name="Id" value="NH_ACT1_OSD_COMMS" />
+			<Property name="English" value="INCOMING NULL HORIZON INTERCEPT" />
+			<Property name="USEnglish" value="INCOMING NULL HORIZON INTERCEPT" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ULT_TITLE">
+			<Property name="Id" value="NH_ULT_TITLE" />
+			<Property name="English" value="NULL HORIZON // TRANSMISSION INTERCEPT" />
+			<Property name="USEnglish" value="NULL HORIZON // TRANSMISSION INTERCEPT" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ULT_TEXT">
+			<Property name="Id" value="NH_ULT_TEXT" />
+			<Property name="English" value="Static tears open across your cockpit console. Subjugator hunter-killers are triangulation-locking your sector. Two survival protocols remain—make your call:" />
+			<Property name="USEnglish" value="Static tears open across your cockpit console. Subjugator hunter-killers are triangulation-locking your sector. Two survival protocols remain—make your call:" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ULT_OPT_ESCAPE">
+			<Property name="Id" value="NH_ULT_OPT_ESCAPE" />
+			<Property name="English" value="Keep Running — Cut transponder power and escape the system" />
+			<Property name="USEnglish" value="Keep Running — Cut transponder power and escape the system" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ULT_OPT_FIGHT">
+			<Property name="Id" value="NH_ULT_OPT_FIGHT" />
+			<Property name="English" value="Stay &amp; Fight — Jam the lattice and engage incoming Subjugators" />
+			<Property name="USEnglish" value="Stay &amp; Fight — Jam the lattice and engage incoming Subjugators" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ULT_RES_ESCAPE">
+			<Property name="Id" value="NH_ULT_RES_ESCAPE" />
+			<Property name="English" value="Signal masked. Ghost Run coordinates uploaded—warp to a neighboring star system and disappear into the frontier." />
+			<Property name="USEnglish" value="Signal masked. Ghost Run coordinates uploaded—warp to a neighboring star system and disappear into the frontier." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ULT_RES_FIGHT">
+			<Property name="Id" value="NH_ULT_RES_FIGHT" />
+			<Property name="English" value="Lattice jammed! Subjugator raiders are dropping on your signature—destroy the squadron and seize an Ancient Monolith." />
+			<Property name="USEnglish" value="Lattice jammed! Subjugator raiders are dropping on your signature—destroy the squadron and seize an Ancient Monolith." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ESC_TITLE_1">
+			<Property name="Id" value="NH_ESC_TITLE_1" />
+			<Property name="English" value="Null Horizon: Ghost Run" />
+			<Property name="USEnglish" value="Null Horizon: Ghost Run" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ESC_SUB_1">
+			<Property name="Id" value="NH_ESC_SUB_1" />
+			<Property name="English" value="Running Dark Across the Frontier" />
+			<Property name="USEnglish" value="Running Dark Across the Frontier" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ESC_DESC_1">
+			<Property name="Id" value="NH_ESC_DESC_1" />
+			<Property name="English" value="You chose to run. Hunters still come, one at a time, with a long null interval between them. Mask your wake, dock, then leave with Iris, Keel, and Vess for a new star system. The crew calls that system a quiet star." />
+			<Property name="USEnglish" value="You chose to run. Hunters still come, one at a time, with a long null interval between them. Mask your wake, dock, then leave with Iris, Keel, and Vess for a new star system. The crew calls that system a quiet star." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ESC_OBJ">
+			<Property name="Id" value="NH_ESC_OBJ" />
+			<Property name="English" value="GHOST RUN // Escape Subjugator Dragnet" />
+			<Property name="USEnglish" value="GHOST RUN // Escape Subjugator Dragnet" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ESC_MSG_WARP">
+			<Property name="Id" value="NH_ESC_MSG_WARP" />
+			<Property name="English" value="Open the Galaxy Map in space and warp to a neighboring star system" />
+			<Property name="USEnglish" value="Open the Galaxy Map in space and warp to a neighboring star system" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ESC_MSG_SHELTER">
+			<Property name="Id" value="NH_ESC_MSG_SHELTER" />
+			<Property name="English" value="Locate and reach a planetary Shelter to scrub residual tracking static" />
+			<Property name="USEnglish" value="Locate and reach a planetary Shelter to scrub residual tracking static" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ESC_MSG_STATION">
+			<Property name="Id" value="NH_ESC_MSG_STATION" />
+			<Property name="English" value="Dock inside the system Space Station to go completely dark" />
+			<Property name="USEnglish" value="Dock inside the system Space Station to go completely dark" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_FGT_TITLE_1">
+			<Property name="Id" value="NH_FGT_TITLE_1" />
+			<Property name="English" value="Null Horizon: Stand &amp; Fight" />
+			<Property name="USEnglish" value="Null Horizon: Stand &amp; Fight" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_FGT_SUB_1">
+			<Property name="Id" value="NH_FGT_SUB_1" />
+			<Property name="English" value="Breaking the Subjugator Lattice" />
+			<Property name="USEnglish" value="Breaking the Subjugator Lattice" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_FGT_DESC_1">
+			<Property name="Id" value="NH_FGT_DESC_1" />
+			<Property name="English" value="You chose to stay and fight. Destroy the first hunter squadron, break a monolith cipher, and plant a haven. The lattice then strikes back in heavier waves. Destroy every ship in a wave before the next one comes." />
+			<Property name="USEnglish" value="You chose to stay and fight. Destroy the first hunter squadron, break a monolith cipher, and plant a haven. The lattice then strikes back in heavier waves. Destroy every ship in a wave before the next one comes." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_FGT_OBJ">
+			<Property name="Id" value="NH_FGT_OBJ" />
+			<Property name="English" value="STAND &amp; FIGHT // Clear Raiders &amp; Hold Sector" />
+			<Property name="USEnglish" value="STAND &amp; FIGHT // Clear Raiders &amp; Hold Sector" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_FGT_MSG_COMBAT">
+			<Property name="Id" value="NH_FGT_MSG_COMBAT" />
+			<Property name="English" value="Destroy the pursuing Subjugator raiders in space combat" />
+			<Property name="USEnglish" value="Destroy the pursuing Subjugator raiders in space combat" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_FGT_MSG_MONO">
+			<Property name="Id" value="NH_FGT_MSG_MONO" />
+			<Property name="English" value="Locate and commune with an Ancient Monolith to break the lattice cipher" />
+			<Property name="USEnglish" value="Locate and commune with an Ancient Monolith to break the lattice cipher" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_FGT_MSG_BASE">
+			<Property name="Id" value="NH_FGT_MSG_BASE" />
+			<Property name="English" value="Construct a Base Computer or habitat part to anchor a Haven relay" />
+			<Property name="USEnglish" value="Construct a Base Computer or habitat part to anchor a Haven relay" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SWARM_TITLE_1">
+			<Property name="Id" value="NH_SWARM_TITLE_1" />
+			<Property name="English" value="Null Horizon: Lattice Counterattack" />
+			<Property name="USEnglish" value="Null Horizon: Lattice Counterattack" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SWARM_SUB_1">
+			<Property name="Id" value="NH_SWARM_SUB_1" />
+			<Property name="English" value="The Subjugator strikes back" />
+			<Property name="USEnglish" value="The Subjugator strikes back" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SWARM_DESC_1">
+			<Property name="Id" value="NH_SWARM_DESC_1" />
+			<Property name="English" value="The lattice answers the haven. Four waves come in order: flankers, a gunship wing, a harvester, then the swarm. Destroy every ship in a wave before the next one arrives." />
+			<Property name="USEnglish" value="The lattice answers the haven. Four waves come in order: flankers, a gunship wing, a harvester, then the swarm. Destroy every ship in a wave before the next one arrives." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SWARM_OBJ">
+			<Property name="Id" value="NH_SWARM_OBJ" />
+			<Property name="English" value="COUNTERATTACK // Destroy the wave" />
+			<Property name="USEnglish" value="COUNTERATTACK // Destroy the wave" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SUBJ_MSG">
+			<Property name="Id" value="NH_SUBJ_MSG" />
+			<Property name="English" value="Answer the Subjugator. The only way on is to fight it." />
+			<Property name="USEnglish" value="Answer the Subjugator. The only way on is to fight it." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SUBJ_TITLE">
+			<Property name="Id" value="NH_SUBJ_TITLE" />
+			<Property name="English" value="SUBJUGATOR LATTICE" />
+			<Property name="USEnglish" value="SUBJUGATOR LATTICE" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SUBJ_TEXT">
+			<Property name="Id" value="NH_SUBJ_TEXT" />
+			<Property name="English" value="You planted a haven on my sweep. I do not hate you. I index you. Recon is gone. I am coming back, heavier each time." />
+			<Property name="USEnglish" value="You planted a haven on my sweep. I do not hate you. I index you. Recon is gone. I am coming back, heavier each time." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SUBJ_OPT">
+			<Property name="Id" value="NH_SUBJ_OPT" />
+			<Property name="English" value="Fight the lattice back" />
+			<Property name="USEnglish" value="Fight the lattice back" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SWARM_MSG_T2">
+			<Property name="Id" value="NH_SWARM_MSG_T2" />
+			<Property name="English" value="Wave 2: destroy the flanker wing" />
+			<Property name="USEnglish" value="Wave 2: destroy the flanker wing" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SWARM_MSG_T3">
+			<Property name="Id" value="NH_SWARM_MSG_T3" />
+			<Property name="English" value="Wave 3: destroy the heavy gunship wing" />
+			<Property name="USEnglish" value="Wave 3: destroy the heavy gunship wing" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SWARM_MSG_T4">
+			<Property name="Id" value="NH_SWARM_MSG_T4" />
+			<Property name="English" value="Wave 4: destroy the harvester" />
+			<Property name="USEnglish" value="Wave 4: destroy the harvester" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SWARM_MSG_T5">
+			<Property name="Id" value="NH_SWARM_MSG_T5" />
+			<Property name="English" value="Wave 5: destroy the Subjugator swarm" />
+			<Property name="USEnglish" value="Wave 5: destroy the Subjugator swarm" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_PURSUE_TITLE_1">
+			<Property name="Id" value="NH_PURSUE_TITLE_1" />
+			<Property name="English" value="Null Horizon: Slow Sweep" />
+			<Property name="USEnglish" value="Null Horizon: Slow Sweep" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_PURSUE_SUB_1">
+			<Property name="Id" value="NH_PURSUE_SUB_1" />
+			<Property name="English" value="It still comes" />
+			<Property name="USEnglish" value="It still comes" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_PURSUE_DESC_1">
+			<Property name="Id" value="NH_PURSUE_DESC_1" />
+			<Property name="English" value="Running does not stop the lattice. One hunter, then a null interval, then another. Three hunters. They are slower than a fight." />
+			<Property name="USEnglish" value="Running does not stop the lattice. One hunter, then a null interval, then another. Three hunters. They are slower than a fight." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_PURSUE_OBJ">
+			<Property name="Id" value="NH_PURSUE_OBJ" />
+			<Property name="English" value="SLOW SWEEP // Outlast the null interval" />
+			<Property name="USEnglish" value="SLOW SWEEP // Outlast the null interval" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_PURSUE_MSG_1">
+			<Property name="Id" value="NH_PURSUE_MSG_1" />
+			<Property name="English" value="Null interval. The first hunter is still catching up." />
+			<Property name="USEnglish" value="Null interval. The first hunter is still catching up." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_PURSUE_MSG_2">
+			<Property name="Id" value="NH_PURSUE_MSG_2" />
+			<Property name="English" value="Null interval. One hunter is not the whole lattice. The next is already late." />
+			<Property name="USEnglish" value="Null interval. One hunter is not the whole lattice. The next is already late." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_PURSUE_MSG_3">
+			<Property name="Id" value="NH_PURSUE_MSG_3" />
+			<Property name="English" value="Null interval. This is the last hunter until the crew musters." />
+			<Property name="USEnglish" value="Null interval. This is the last hunter until the crew musters." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_TITLE_1">
+			<Property name="Id" value="NH_EVAC_TITLE_1" />
+			<Property name="English" value="Null Horizon: Quiet Star" />
+			<Property name="USEnglish" value="Null Horizon: Quiet Star" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_SUB_1">
+			<Property name="Id" value="NH_EVAC_SUB_1" />
+			<Property name="English" value="Leave with the crew" />
+			<Property name="USEnglish" value="Leave with the crew" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_DESC_1">
+			<Property name="Id" value="NH_EVAC_DESC_1" />
+			<Property name="English" value="Iris, Keel, and Vess will not stay behind. Bring all three aboard, then warp to a new star system while one more hunter is still late." />
+			<Property name="USEnglish" value="Iris, Keel, and Vess will not stay behind. Bring all three aboard, then warp to a new star system while one more hunter is still late." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_OBJ">
+			<Property name="Id" value="NH_EVAC_OBJ" />
+			<Property name="English" value="QUIET STAR // Warp out with the crew" />
+			<Property name="USEnglish" value="QUIET STAR // Warp out with the crew" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_MSG">
+			<Property name="Id" value="NH_EVAC_MSG" />
+			<Property name="English" value="Answer the crew. All three leave with you." />
+			<Property name="USEnglish" value="Answer the crew. All three leave with you." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_IRIS_TITLE">
+			<Property name="Id" value="NH_EVAC_IRIS_TITLE" />
+			<Property name="English" value="IRIS // ABOARD" />
+			<Property name="USEnglish" value="IRIS // ABOARD" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_IRIS_TEXT">
+			<Property name="Id" value="NH_EVAC_IRIS_TEXT" />
+			<Property name="English" value="Iris. The caches can burn. I cannot. I am aboard." />
+			<Property name="USEnglish" value="Iris. The caches can burn. I cannot. I am aboard." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_KEEL_OPT">
+			<Property name="Id" value="NH_EVAC_KEEL_OPT" />
+			<Property name="English" value="Bring Keel aboard" />
+			<Property name="USEnglish" value="Bring Keel aboard" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_KEEL_TITLE">
+			<Property name="Id" value="NH_EVAC_KEEL_TITLE" />
+			<Property name="English" value="KEEL // ABOARD" />
+			<Property name="USEnglish" value="KEEL // ABOARD" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_KEEL_TEXT">
+			<Property name="Id" value="NH_EVAC_KEEL_TEXT" />
+			<Property name="English" value="Keel. I left the dock dark. If the lattice follows, it follows slow." />
+			<Property name="USEnglish" value="Keel. I left the dock dark. If the lattice follows, it follows slow." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_VESS_OPT">
+			<Property name="Id" value="NH_EVAC_VESS_OPT" />
+			<Property name="English" value="Bring Vess aboard" />
+			<Property name="USEnglish" value="Bring Vess aboard" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_VESS_TITLE">
+			<Property name="Id" value="NH_EVAC_VESS_TITLE" />
+			<Property name="English" value="VESS // ABOARD" />
+			<Property name="USEnglish" value="VESS // ABOARD" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_VESS_TEXT">
+			<Property name="Id" value="NH_EVAC_VESS_TEXT" />
+			<Property name="English" value="Vess. The haven is empty. Three of us, one hull. Find us a quiet star." />
+			<Property name="USEnglish" value="Vess. The haven is empty. Three of us, one hull. Find us a quiet star." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_WARP_OPT">
+			<Property name="Id" value="NH_EVAC_WARP_OPT" />
+			<Property name="English" value="Warp out with the crew" />
+			<Property name="USEnglish" value="Warp out with the crew" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_EVAC_MSG_WARP">
+			<Property name="Id" value="NH_EVAC_MSG_WARP" />
+			<Property name="English" value="Warp to a new star system with Iris, Keel, and Vess aboard" />
+			<Property name="USEnglish" value="Warp to a new star system with Iris, Keel, and Vess aboard" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SURVEY_OSD">
+			<Property name="Id" value="NH_SURVEY_OSD" />
+			<Property name="English" value="SUBJUGATOR SIGNAL DETECTED" />
+			<Property name="USEnglish" value="SUBJUGATOR SIGNAL DETECTED" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SURVEY_HUD">
+			<Property name="Id" value="NH_SURVEY_HUD" />
+			<Property name="English" value="Null Horizon Signal Sweep" />
+			<Property name="USEnglish" value="Null Horizon Signal Sweep" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SW_TITLE_1">
+			<Property name="Id" value="NH_SW_TITLE_1" />
+			<Property name="English" value="Null Horizon: Change Protocol" />
+			<Property name="USEnglish" value="Null Horizon: Change Protocol" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SW_SUB_1">
+			<Property name="Id" value="NH_SW_SUB_1" />
+			<Property name="English" value="The choice stays open" />
+			<Property name="USEnglish" value="The choice stays open" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SW_DESC_1">
+			<Property name="Id" value="NH_SW_DESC_1" />
+			<Property name="English" value="Open this whenever you want to stop running and fight, or stop fighting and run. The quest you pick replaces the one you are on, and the quest you leave is cleared from the log." />
+			<Property name="USEnglish" value="Open this whenever you want to stop running and fight, or stop fighting and run. The quest you pick replaces the one you are on, and the quest you leave is cleared from the log." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SW_OBJ">
+			<Property name="Id" value="NH_SW_OBJ" />
+			<Property name="English" value="CHANGE PROTOCOL // Pick the other path" />
+			<Property name="USEnglish" value="CHANGE PROTOCOL // Pick the other path" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SW_MSG">
+			<Property name="Id" value="NH_SW_MSG" />
+			<Property name="English" value="Answer the communicator to change between Ghost Run and Stand &amp; Fight" />
+			<Property name="USEnglish" value="Answer the communicator to change between Ghost Run and Stand &amp; Fight" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SW_TITLE">
+			<Property name="Id" value="NH_SW_TITLE" />
+			<Property name="English" value="NULL HORIZON // CHANGE PROTOCOL" />
+			<Property name="USEnglish" value="NULL HORIZON // CHANGE PROTOCOL" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SW_TEXT">
+			<Property name="Id" value="NH_SW_TEXT" />
+			<Property name="English" value="Your last choice is not a lock. Keep the protocol you have, or take the other one now." />
+			<Property name="USEnglish" value="Your last choice is not a lock. Keep the protocol you have, or take the other one now." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SW_OPT_STAY">
+			<Property name="Id" value="NH_SW_OPT_STAY" />
+			<Property name="English" value="Keep my current protocol" />
+			<Property name="USEnglish" value="Keep my current protocol" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SW_OPT_ESC">
+			<Property name="Id" value="NH_SW_OPT_ESC" />
+			<Property name="English" value="Change to Ghost Run — keep running" />
+			<Property name="USEnglish" value="Change to Ghost Run — keep running" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SW_OPT_FGT">
+			<Property name="Id" value="NH_SW_OPT_FGT" />
+			<Property name="English" value="Change to Stand &amp; Fight" />
+			<Property name="USEnglish" value="Change to Stand &amp; Fight" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SW_RES_ESCAPE">
+			<Property name="Id" value="NH_SW_RES_ESCAPE" />
+			<Property name="English" value="Ghost Run is live. Put distance between you and the sweep." />
+			<Property name="USEnglish" value="Ghost Run is live. Put distance between you and the sweep." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SW_RES_FIGHT">
+			<Property name="Id" value="NH_SW_RES_FIGHT" />
+			<Property name="English" value="Stand &amp; Fight is live. Hold the sector." />
+			<Property name="USEnglish" value="Stand &amp; Fight is live. Hold the sector." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_FIN_TITLE_1">
+			<Property name="Id" value="NH_FIN_TITLE_1" />
+			<Property name="English" value="Null Horizon: Sanctuary Gate" />
+			<Property name="USEnglish" value="Null Horizon: Sanctuary Gate" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_FIN_SUB_1">
+			<Property name="Id" value="NH_FIN_SUB_1" />
+			<Property name="English" value="Beyond the sweep" />
+			<Property name="USEnglish" value="Beyond the sweep" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_FIN_DESC_1">
+			<Property name="Id" value="NH_FIN_DESC_1" />
+			<Property name="English" value="Running and fighting both end here. Warp onward and reach a planetary Portal. That portal is the sanctuary gate." />
+			<Property name="USEnglish" value="Running and fighting both end here. Warp onward and reach a planetary Portal. That portal is the sanctuary gate." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_FIN_OBJ">
+			<Property name="Id" value="NH_FIN_OBJ" />
+			<Property name="English" value="SANCTUARY // Reach the gate" />
+			<Property name="USEnglish" value="SANCTUARY // Reach the gate" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_FIN_MSG_WARP">
+			<Property name="Id" value="NH_FIN_MSG_WARP" />
+			<Property name="English" value="Warp to another star system" />
+			<Property name="USEnglish" value="Warp to another star system" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_FIN_MSG_GATE">
+			<Property name="Id" value="NH_FIN_MSG_GATE" />
+			<Property name="English" value="Reach the planetary Portal. That is the sanctuary gate." />
+			<Property name="USEnglish" value="Reach the planetary Portal. That is the sanctuary gate." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SITE_TITLE_1">
+			<Property name="Id" value="NH_SITE_TITLE_1" />
+			<Property name="English" value="Null Horizon: Field Structures" />
+			<Property name="USEnglish" value="Null Horizon: Field Structures" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SITE_SUB_1">
+			<Property name="Id" value="NH_SITE_SUB_1" />
+			<Property name="English" value="Marks on the frontier" />
+			<Property name="USEnglish" value="Marks on the frontier" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SITE_DESC_1">
+			<Property name="Id" value="NH_SITE_DESC_1" />
+			<Property name="English" value="Structures are marked on this frontier: a Subjugator wreck, an analog cache, a listening spire, a radio mast, a boundary stone, and a trade spur." />
+			<Property name="USEnglish" value="Structures are marked on this frontier: a Subjugator wreck, an analog cache, a listening spire, a radio mast, a boundary stone, and a trade spur." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SITE_OBJ">
+			<Property name="Id" value="NH_SITE_OBJ" />
+			<Property name="English" value="STRUCTURES // Visit the marked sites" />
+			<Property name="USEnglish" value="STRUCTURES // Visit the marked sites" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SITE_MSG_WRECK">
+			<Property name="Id" value="NH_SITE_MSG_WRECK" />
+			<Property name="English" value="Reach the crashed freighter. It is a Subjugator wreck." />
+			<Property name="USEnglish" value="Reach the crashed freighter. It is a Subjugator wreck." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SITE_MSG_RUIN">
+			<Property name="Id" value="NH_SITE_MSG_RUIN" />
+			<Property name="English" value="Reach the ruin. It is an analog cache." />
+			<Property name="USEnglish" value="Reach the ruin. It is an analog cache." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SITE_MSG_SPIRE">
+			<Property name="Id" value="NH_SITE_MSG_SPIRE" />
+			<Property name="English" value="Reach the observatory. It is a listening spire." />
+			<Property name="USEnglish" value="Reach the observatory. It is a listening spire." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SITE_MSG_MAST">
+			<Property name="Id" value="NH_SITE_MSG_MAST" />
+			<Property name="English" value="Reach the radio mast. It is still listening." />
+			<Property name="USEnglish" value="Reach the radio mast. It is still listening." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SITE_MSG_STONE">
+			<Property name="Id" value="NH_SITE_MSG_STONE" />
+			<Property name="English" value="Reach the plaque. It is a boundary stone." />
+			<Property name="USEnglish" value="Reach the plaque. It is a boundary stone." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_SITE_MSG_TRADE">
+			<Property name="Id" value="NH_SITE_MSG_TRADE" />
+			<Property name="English" value="Reach the large frontier building. The crew calls it a trade spur." />
+			<Property name="USEnglish" value="Reach the large frontier building. The crew calls it a trade spur." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ORB_TITLE_1">
+			<Property name="Id" value="NH_ORB_TITLE_1" />
+			<Property name="English" value="Null Horizon: Orbital Marks" />
+			<Property name="USEnglish" value="Null Horizon: Orbital Marks" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ORB_SUB_1">
+			<Property name="Id" value="NH_ORB_SUB_1" />
+			<Property name="English" value="Structures off the ground" />
+			<Property name="USEnglish" value="Structures off the ground" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ORB_DESC_1">
+			<Property name="Id" value="NH_ORB_DESC_1" />
+			<Property name="English" value="Two marks sit off the ground: the system's orbital dock, and a derelict hull." />
+			<Property name="USEnglish" value="Two marks sit off the ground: the system's orbital dock, and a derelict hull." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ORB_OBJ">
+			<Property name="Id" value="NH_ORB_OBJ" />
+			<Property name="English" value="ORBIT // Visit the marked hulls" />
+			<Property name="USEnglish" value="ORBIT // Visit the marked hulls" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ORB_MSG_DOCK">
+			<Property name="Id" value="NH_ORB_MSG_DOCK" />
+			<Property name="English" value="Dock at the space station. It is the orbital dock." />
+			<Property name="USEnglish" value="Dock at the space station. It is the orbital dock." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_ORB_MSG_HULL">
+			<Property name="Id" value="NH_ORB_MSG_HULL" />
+			<Property name="English" value="Reach the derelict freighter. It is a dead hull." />
+			<Property name="USEnglish" value="Reach the derelict freighter. It is a dead hull." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_IRIS_TITLE_1">
+			<Property name="Id" value="NH_IRIS_TITLE_1" />
+			<Property name="English" value="Null Horizon: Iris" />
+			<Property name="USEnglish" value="Null Horizon: Iris" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_IRIS_SUB_1">
+			<Property name="Id" value="NH_IRIS_SUB_1" />
+			<Property name="English" value="Archivist of the caches" />
+			<Property name="USEnglish" value="Archivist of the caches" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_IRIS_DESC_1">
+			<Property name="Id" value="NH_IRIS_DESC_1" />
+			<Property name="English" value="Iris keeps the analog caches and boundary stones. Open her hail when you want the ground archives, not a route." />
+			<Property name="USEnglish" value="Iris keeps the analog caches and boundary stones. Open her hail when you want the ground archives, not a route." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_IRIS_OBJ">
+			<Property name="Id" value="NH_IRIS_OBJ" />
+			<Property name="English" value="IRIS // Hear the archivist" />
+			<Property name="USEnglish" value="IRIS // Hear the archivist" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_IRIS_MSG">
+			<Property name="Id" value="NH_IRIS_MSG" />
+			<Property name="English" value="Answer Iris, archivist of the caches" />
+			<Property name="USEnglish" value="Answer Iris, archivist of the caches" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_IRIS_TITLE">
+			<Property name="Id" value="NH_IRIS_TITLE" />
+			<Property name="English" value="NULL HORIZON // IRIS" />
+			<Property name="USEnglish" value="NULL HORIZON // IRIS" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_IRIS_TEXT">
+			<Property name="Id" value="NH_IRIS_TEXT" />
+			<Property name="English" value="Iris here. The stones and caches remember what the sweep tries to erase. I will not draw you a path." />
+			<Property name="USEnglish" value="Iris here. The stones and caches remember what the sweep tries to erase. I will not draw you a path." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_KEEL_TITLE_1">
+			<Property name="Id" value="NH_KEEL_TITLE_1" />
+			<Property name="English" value="Null Horizon: Keel" />
+			<Property name="USEnglish" value="Null Horizon: Keel" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_KEEL_SUB_1">
+			<Property name="Id" value="NH_KEEL_SUB_1" />
+			<Property name="English" value="Pilot of the dark docks" />
+			<Property name="USEnglish" value="Pilot of the dark docks" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_KEEL_DESC_1">
+			<Property name="Id" value="NH_KEEL_DESC_1" />
+			<Property name="English" value="Keel watches stations and derelict hulls. Open this hail when you want an orbital bearing." />
+			<Property name="USEnglish" value="Keel watches stations and derelict hulls. Open this hail when you want an orbital bearing." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_KEEL_OBJ">
+			<Property name="Id" value="NH_KEEL_OBJ" />
+			<Property name="English" value="KEEL // Hear the pilot" />
+			<Property name="USEnglish" value="KEEL // Hear the pilot" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_KEEL_MSG">
+			<Property name="Id" value="NH_KEEL_MSG" />
+			<Property name="English" value="Answer Keel, pilot of the dark docks" />
+			<Property name="USEnglish" value="Answer Keel, pilot of the dark docks" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_KEEL_TITLE">
+			<Property name="Id" value="NH_KEEL_TITLE" />
+			<Property name="English" value="NULL HORIZON // KEEL" />
+			<Property name="USEnglish" value="NULL HORIZON // KEEL" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_KEEL_TEXT">
+			<Property name="Id" value="NH_KEEL_TEXT" />
+			<Property name="English" value="Keel. If it floats and nobody claims it, I have seen it. Orbit is a rumor, not a corridor." />
+			<Property name="USEnglish" value="Keel. If it floats and nobody claims it, I have seen it. Orbit is a rumor, not a corridor." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_VESS_TITLE_1">
+			<Property name="Id" value="NH_VESS_TITLE_1" />
+			<Property name="English" value="Null Horizon: Vess" />
+			<Property name="USEnglish" value="Null Horizon: Vess" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_VESS_SUB_1">
+			<Property name="Id" value="NH_VESS_SUB_1" />
+			<Property name="English" value="Warden of the havens" />
+			<Property name="USEnglish" value="Warden of the havens" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_VESS_DESC_1">
+			<Property name="Id" value="NH_VESS_DESC_1" />
+			<Property name="English" value="Vess keeps shelters and the decision to hold or run. Open this hail when the sector itself is the question." />
+			<Property name="USEnglish" value="Vess keeps shelters and the decision to hold or run. Open this hail when the sector itself is the question." />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_VESS_OBJ">
+			<Property name="Id" value="NH_VESS_OBJ" />
+			<Property name="English" value="VESS // Hear the warden" />
+			<Property name="USEnglish" value="VESS // Hear the warden" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_VESS_MSG">
+			<Property name="Id" value="NH_VESS_MSG" />
+			<Property name="English" value="Answer Vess, warden of the havens" />
+			<Property name="USEnglish" value="Answer Vess, warden of the havens" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_VESS_TITLE">
+			<Property name="Id" value="NH_VESS_TITLE" />
+			<Property name="English" value="NULL HORIZON // VESS" />
+			<Property name="USEnglish" value="NULL HORIZON // VESS" />
+		</Property>
+		<Property name="Table" value="TkLocalisationEntry" _id="NH_VESS_TEXT">
+			<Property name="Id" value="NH_VESS_TEXT" />
+			<Property name="English" value="Vess. A haven is a place you can leave. Hold it or abandon it. I will not choose for you." />
+			<Property name="USEnglish" value="Vess. A haven is a place you can leave. Hold it or abandon it. I will not choose for you." />
+		</Property>
+	</Property>
+</Data>
