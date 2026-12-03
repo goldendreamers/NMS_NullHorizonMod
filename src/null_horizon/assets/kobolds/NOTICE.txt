@@ -1,0 +1,13 @@
+The GLB files in this folder are CC0 1.0 models from the Pixor library.
+
+kobold.glb — https://pixor.art/library/creatures/kobold/
+demon.glb — used here as the dragonblood body — https://pixor.art/library/creatures/demon/
+wyvern.glb — used here as the half-dragon — https://pixor.art/library/creatures/wyvern/
+dragon.glb — used here as the dragonkin — https://pixor.art/library/creatures/dragon/
+
+License: https://pixor.art/library/license/
+Direct files: https://pixor.art/library/files/{name}/pixor-library-{name}.glb
+
+The words these figures teach are a short list of published Koboxora examples
+by Yeva Agetuya, http://koboxora.free.fr/. That lexicon is not public domain
+and is not included here.

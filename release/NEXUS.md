@@ -1,6 +1,6 @@
 # Nexus page text
 
-Upload [dist/NullHorizon-ai-made.zip](file:///Users/goldendreamers/quest/NMS_NullHorizonMod/dist/NullHorizon-ai-made.zip). This mod was made by AI. Put that in the title area and in the description. Do not upload anyone else's VR mod files. The pack is the link list in MODPACK.md.
+Upload `dist/NullHorizon-ai-made.zip`. This mod was made by AI. Put that in the title area and in the description. Do not upload anyone else's VR mod files. The pack is the link list in MODPACK.md.
 
 Suggested title: Null Horizon
 
@@ -37,3 +37,13 @@ If you make a Nexus collection, link these pages. Do not reupload them.
 - VR Ship Control Tweaks: https://www.nexusmods.com/nomanssky/mods/3738
 - OpenComposite for NMS VR, Quest and Virtual Desktop only: https://www.nexusmods.com/nomanssky/mods/4363
 - Zero-G VR, optional, and it must not replace xinput9_1_0.dll: https://www.nexusmods.com/nomanssky/mods/4759
+
+## Dragons — do not upload yet
+
+This revision adds a packed dragon mesh, a Merchant Guild hunt, the Dragon hunter medal, a rare void wyrm, more carcass recipes, and a kobold people with four CC0 bodies, Koboxora words, and knowledge stones. The wyrm speaks Koboxora and only considers joining after every kobold word group is known. Nimrod has not playtested that part. Leave it off the Nexus page until that playtest is done.
+
+When it is published, keep the AI confession above. Put the git URL and the Nexus URL in both places once they exist. Ask for suggestions. Nimrod's gmail is not stored in this repo; write it on the page by hand:
+
+Suggestions: 
+
+Gmail:

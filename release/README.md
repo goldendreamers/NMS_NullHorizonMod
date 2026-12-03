@@ -2,7 +2,7 @@
 
 An AI-made mission mod for No Man's Sky. It adds the Null Horizon story on top of the normal game: a choice to run or fight, hunters that still find a runner, a crew that leaves together, and a lattice that hits back if you stay.
 
-**This mod was made by AI (Cursor), with human playtesting by Nimrod.** See [AI_MADE.txt](file:///Users/goldendreamers/quest/NMS_NullHorizonMod/AI_MADE.txt).
+**This mod was made by AI (Cursor), with human playtesting by Nimrod.** See [AI_MADE.txt](../AI_MADE.txt).
 
 ## What you play
 
@@ -38,11 +38,11 @@ python3 src/mod_data/build_null_horizon_mxml.py --out /tmp/NullHorizon
 
 Compile `MODMISSIONTABLE.MXML` to `MODMISSIONTABLE.MBIN`, then remove the mission MXML from the folder you install. Keep `LOCTABLE.MXML`.
 
-The hook source is [src/proxy_dll/xinput9_1_0.c](file:///Users/goldendreamers/quest/NMS_NullHorizonMod/src/proxy_dll/xinput9_1_0.c). It was built for No Man's Sky build id 26924890. A signature mismatch is logged and skipped instead of crashing.
+The hook source is [src/proxy_dll/xinput9_1_0.c](../src/proxy_dll/xinput9_1_0.c). It searches the running executable for the text functions. On build 27085133 those are `0x2c4d3d0` and `0x2c4d5a0`. Zero matches, or more than one match, is logged and skipped.
 
 ## VR
 
-Community VR mods that make the official VR mode feel less like a flat game dropped into a headset are listed in [MODPACK.md](file:///Users/goldendreamers/quest/NMS_NullHorizonMod/MODPACK.md). That file is a manifest and an install order. It does not contain those authors' files.
+Community VR mods that make the official VR mode feel less like a flat game dropped into a headset are listed in [MODPACK.md](../MODPACK.md). That file is a manifest and an install order. It does not contain those authors' files.
 
 ## Tests
 

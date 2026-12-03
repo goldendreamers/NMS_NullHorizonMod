@@ -14,9 +14,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Verified RVAs & prologues for Steam NMS buildid 26924890 */
-#define RVA_GETTEXT       0x2c493b0ULL
-#define RVA_GETTEXT_CSTR  0x2c49580ULL
+/*
+ * GetText and GetTextCStr are found in the running NMS.exe. The patterns
+ * below matched once each on Steam build 27085133, at RVA 0x2c4d3d0 and
+ * 0x2c4d5a0. Four bytes of the RIP displacement are ignored. Zero matches
+ * or more than one match is logged and skipped.
+ */
 
 #define ID_HASH_CAP       16384U   /* power of 2; >= 2.5x ~5,215 puzzle IDs */
 #define CACHE_SLOTS       512U
@@ -68,151 +71,222 @@ typedef struct {
 } NHLocEntry;
 
 static const NHLocEntry g_nh_loc[] = {
-    {"NH_ACT1_TITLE_1", "Null Horizon: The Ultimatum"},
-    {"NH_ACT1_SUB_1", "Subjugator Triangulation Inbound"},
-    {"NH_ACT1_DESC_1", "Encrypted Null Horizon telemetry locks onto your analog suit. Launch into space in your Starship to answer your Holo-Communicator and choose whether to Escape & Keep Running or Stay & Fight."},
-    {"NH_ACT1_OBJ", "ACT I // Answer Null Horizon Hail"},
-    {"NH_ACT1_MSG_COMMS", "Launch into Space in your Starship to answer the Null Horizon Ultimatum [X]"},
-    {"NH_ACT1_OSD_COMMS", "INCOMING NULL HORIZON INTERCEPT"},
-    {"NH_ULT_TITLE", "NULL HORIZON // TRANSMISSION INTERCEPT"},
-    {"NH_ULT_TEXT", "Static tears open across your cockpit console. Subjugator hunter-killers are triangulation-locking your sector. Two survival protocols remain—make your call:"},
-    {"NH_ULT_OPT_ESCAPE", "Keep Running — Cut transponder power and escape the system"},
-    {"NH_ULT_OPT_FIGHT", "Stay & Fight — Jam the lattice and engage incoming Subjugators"},
-    {"NH_ULT_RES_ESCAPE", "Signal masked. Ghost Run coordinates uploaded—warp to a neighboring star system and disappear into the frontier."},
-    {"NH_ULT_RES_FIGHT", "Lattice jammed! Subjugator raiders are dropping on your signature—destroy the squadron and seize an Ancient Monolith."},
+    {"NH_ACT1_TITLE_1", "Null Horizon: Run or fight"},
+    {"NH_ACT1_SUB_1", "They already know this system"},
+    {"NH_ACT1_DESC_1", "Get to your ship and take the call. You can run, or you can stay and fight, and you can switch later. You start alone. Iris is at a ruin, Keel is at a wreck, and Vess is in a shelter. They only come if you ask."},
+    {"NH_ACT1_OBJ", "Answer the call"},
+    {"NH_ACT1_MSG_COMMS", "Get in your ship and take the call. You're on your own for now."},
+    {"NH_ACT1_OSD_COMMS", "Incoming call"},
+    {"NH_ULT_TITLE", "Run or fight"},
+    {"NH_ULT_TEXT", "They've got this system. You can run, or you can fight. You can change your mind later. Iris, Keel, and Vess aren't with you until you find them and ask."},
+    {"NH_ULT_OPT_ESCAPE", "I'm running"},
+    {"NH_ULT_OPT_FIGHT", "I'm staying to fight"},
+    {"NH_ULT_RES_ESCAPE", "Alright. You're running. They'll still send someone, just slower. Find Iris, Keel, and Vess yourself."},
+    {"NH_ULT_RES_FIGHT", "Alright. You're fighting. Shoot the first hunters. Iris, Keel, and Vess still have to be found."},
     {"NH_ESC_TITLE_1", "Null Horizon: Ghost Run"},
-    {"NH_ESC_SUB_1", "Running Dark Across the Frontier"},
-    {"NH_ESC_DESC_1", "You chose to run. Hunters still come, one at a time, with a long null interval between them. Mask your wake, dock, then leave with Iris, Keel, and Vess for a new star system. The crew calls that system a quiet star."},
-    {"NH_ESC_OBJ", "GHOST RUN // Escape Subjugator Dragnet"},
-    {"NH_ESC_MSG_WARP", "Open the Galaxy Map in space and warp to a neighboring star system"},
-    {"NH_ESC_MSG_SHELTER", "Locate and reach a planetary Shelter to scrub residual tracking static"},
-    {"NH_ESC_MSG_STATION", "Dock inside the system Space Station to go completely dark"},
-    {"NH_FGT_TITLE_1", "Null Horizon: Stand & Fight"},
-    {"NH_FGT_SUB_1", "Breaking the Subjugator Lattice"},
-    {"NH_FGT_DESC_1", "You chose to stay and fight. Destroy the first hunter squadron, break a monolith cipher, and plant a haven. The lattice then strikes back in heavier waves. Destroy every ship in a wave before the next one comes."},
-    {"NH_FGT_OBJ", "STAND & FIGHT // Clear Raiders & Hold Sector"},
-    {"NH_FGT_MSG_COMBAT", "Destroy the pursuing Subjugator raiders in space combat"},
-    {"NH_FGT_MSG_MONO", "Locate and commune with an Ancient Monolith to break the lattice cipher"},
-    {"NH_FGT_MSG_BASE", "Construct a Base Computer or habitat part to anchor a Haven relay"},
-    {"NH_SURVEY_OSD", "SUBJUGATOR SIGNAL DETECTED"},
-    {"NH_SURVEY_HUD", "Null Horizon Signal Sweep"},
+    {"NH_ESC_SUB_1", "Keep moving"},
+    {"NH_ESC_DESC_1", "You're running. A hunter still shows up now and then, with a long quiet between them. Iris is at a ruin, Keel is at a crashed freighter, and Vess is inside a shelter. Ask them. When they're with you, leave for a new system. The crew calls that one a quiet star."},
+    {"NH_ESC_OBJ", "Run, then leave with whoever came"},
+    {"NH_ESC_MSG_WARP", "Open the galaxy map and warp to another system"},
+    {"NH_ESC_MSG_SHELTER", "Find a shelter and get inside"},
+    {"NH_ESC_MSG_STATION", "Dock at the space station"},
+    {"NH_FGT_TITLE_1", "Null Horizon: Stand and fight"},
+    {"NH_FGT_SUB_1", "Hold this place"},
+    {"NH_FGT_DESC_1", "You're fighting. Kill the hunters, go to a monolith, and put down a base. After that they come back harder, and you have to wipe each wave. Iris, Keel, and Vess still aren't with you until you ask them."},
+    {"NH_FGT_OBJ", "Clear the hunters and hold the sector"},
+    {"NH_FGT_MSG_COMBAT", "Destroy the hunters"},
+    {"NH_FGT_MSG_MONO", "Find a monolith and use it"},
+    {"NH_FGT_MSG_BASE", "Place a base computer, or any base part"},
+    {"NH_SURVEY_OSD", "Signal"},
+    {"NH_SURVEY_HUD", "Null Horizon sweep"},
     {"NH_SW_TITLE_1", "Null Horizon: Change Protocol"},
-    {"NH_SW_SUB_1", "The choice stays open"},
-    {"NH_SW_DESC_1", "Open this whenever you want to stop running and fight, or stop fighting and run. The quest you pick replaces the one you are on, and the quest you leave is cleared from the log."},
-    {"NH_SW_OBJ", "CHANGE PROTOCOL // Pick the other path"},
-    {"NH_SW_MSG", "Answer the communicator to change between Ghost Run and Stand & Fight"},
-    {"NH_SW_TITLE", "NULL HORIZON // CHANGE PROTOCOL"},
-    {"NH_SW_TEXT", "Your last choice is not a lock. Keep the protocol you have, or take the other one now."},
-    {"NH_SW_OPT_STAY", "Keep my current protocol"},
-    {"NH_SW_OPT_ESC", "Change to Ghost Run — keep running"},
-    {"NH_SW_OPT_FGT", "Change to Stand & Fight"},
-    {"NH_SW_RES_ESCAPE", "Ghost Run is live. Put distance between you and the sweep."},
-    {"NH_SW_RES_FIGHT", "Stand & Fight is live. Hold the sector."},
-    {"NH_FIN_TITLE_1", "Null Horizon: Sanctuary Gate"},
-    {"NH_FIN_SUB_1", "Beyond the sweep"},
-    {"NH_FIN_DESC_1", "Running and fighting both end here. Warp onward and reach a planetary Portal. That portal is the sanctuary gate."},
-    {"NH_FIN_OBJ", "SANCTUARY // Reach the gate"},
-    {"NH_FIN_MSG_WARP", "Warp to another star system"},
-    {"NH_FIN_MSG_GATE", "Reach the planetary Portal. That is the sanctuary gate."},
-    {"NH_SITE_TITLE_1", "Null Horizon: Field Structures"},
-    {"NH_SITE_SUB_1", "Marks on the frontier"},
-    {"NH_SITE_DESC_1", "Structures are marked on this frontier: a Subjugator wreck, an analog cache, a listening spire, a radio mast, a boundary stone, and a trade spur."},
-    {"NH_SITE_OBJ", "STRUCTURES // Visit the marked sites"},
-    {"NH_SITE_MSG_WRECK", "Reach the crashed freighter. It is a Subjugator wreck."},
-    {"NH_SITE_MSG_RUIN", "Reach the ruin. It is an analog cache."},
-    {"NH_SITE_MSG_SPIRE", "Reach the observatory. It is a listening spire."},
-    {"NH_SWARM_TITLE_1", "Null Horizon: Lattice Counterattack"},
-    {"NH_SWARM_SUB_1", "The Subjugator strikes back"},
-    {"NH_SWARM_DESC_1", "The lattice answers the haven. Four waves come in order: flankers, a gunship wing, a harvester, then the swarm. Destroy every ship in a wave before the next one arrives."},
-    {"NH_SWARM_OBJ", "COUNTERATTACK // Destroy the wave"},
-    {"NH_SUBJ_MSG", "Answer the Subjugator. The only way on is to fight it."},
-    {"NH_SUBJ_TITLE", "SUBJUGATOR LATTICE"},
-    {"NH_SUBJ_TEXT", "You planted a haven on my sweep. I do not hate you. I index you. Recon is gone. I am coming back, heavier each time."},
-    {"NH_SUBJ_OPT", "Fight the lattice back"},
-    {"NH_SWARM_MSG_T2", "Wave 2: destroy the flanker wing"},
-    {"NH_SWARM_MSG_T3", "Wave 3: destroy the heavy gunship wing"},
-    {"NH_SWARM_MSG_T4", "Wave 4: destroy the harvester"},
-    {"NH_SWARM_MSG_T5", "Wave 5: destroy the Subjugator swarm"},
-    {"NH_PURSUE_TITLE_1", "Null Horizon: Slow Sweep"},
-    {"NH_PURSUE_SUB_1", "It still comes"},
-    {"NH_PURSUE_DESC_1", "Running does not stop the lattice. Sable calls the gap a borrowed quiet. One hunter, then a null interval, then another. Three hunters. They are slower than a fight."},
-    {"NH_PURSUE_OBJ", "SLOW SWEEP // Outlast the null interval"},
-    {"NH_PURSUE_MSG_1", "Null interval. The first hunter is still catching up."},
-    {"NH_PURSUE_MSG_2", "Null interval. One hunter is not the whole lattice. The next is already late."},
-    {"NH_PURSUE_MSG_3", "Null interval. This is the last hunter until the crew musters."},
-    {"NH_EVAC_TITLE_1", "Null Horizon: Quiet Star"},
-    {"NH_EVAC_SUB_1", "Leave with the crew"},
-    {"NH_EVAC_DESC_1", "Sable stamps the manifest and will not write the star's name. Iris, Keel, and Vess board at the muster buoy, a radio mast. Then you warp, with one hunter still late."},
-    {"NH_EVAC_OBJ", "QUIET STAR // Warp out with the crew"},
-    {"NH_EVAC_MSG", "Answer the crew. All three leave with you."},
-    {"NH_EVAC_IRIS_TITLE", "IRIS // ABOARD"},
-    {"NH_EVAC_IRIS_TEXT", "Iris. The caches can burn. I cannot. I am aboard."},
-    {"NH_EVAC_KEEL_OPT", "Bring Keel aboard"},
-    {"NH_EVAC_KEEL_TITLE", "KEEL // ABOARD"},
-    {"NH_EVAC_KEEL_TEXT", "Keel. I left the dock dark. If the lattice follows, it follows slow."},
-    {"NH_EVAC_VESS_OPT", "Bring Vess aboard"},
-    {"NH_EVAC_VESS_TITLE", "VESS // ABOARD"},
-    {"NH_EVAC_VESS_TEXT", "Vess. The haven is empty. Three of us, one hull. Find us a quiet star."},
-    {"NH_EVAC_WARP_OPT", "Warp out with the crew"},
-    {"NH_EVAC_MSG_WARP", "Warp to a new star system with Iris, Keel, and Vess aboard"},
-    {"NH_SITE_MSG_MAST", "Reach the radio mast. It is still listening."},
-    {"NH_SITE_MSG_STONE", "Reach the plaque. It is a boundary stone."},
-    {"NH_SITE_MSG_TRADE", "Reach the large frontier building. The crew calls it a trade spur."},
-    {"NH_ORB_TITLE_1", "Null Horizon: Orbital Marks"},
-    {"NH_ORB_SUB_1", "Structures off the ground"},
-    {"NH_ORB_DESC_1", "Two marks sit off the ground: the system's orbital dock, and a derelict hull."},
-    {"NH_ORB_OBJ", "ORBIT // Visit the marked hulls"},
-    {"NH_ORB_MSG_DOCK", "Dock at the space station. It is the orbital dock."},
-    {"NH_ORB_MSG_HULL", "Reach the derelict freighter. It is a dead hull."},
-    {"NH_IRIS_TITLE_1", "Null Horizon: Iris"},
-    {"NH_IRIS_SUB_1", "Archivist of the caches"},
-    {"NH_IRIS_DESC_1", "Iris keeps the analog caches and boundary stones. Open her hail when you want the ground archives, not a route."},
-    {"NH_IRIS_OBJ", "IRIS // Hear the archivist"},
-    {"NH_IRIS_MSG", "Answer Iris, archivist of the caches"},
-    {"NH_IRIS_TITLE", "NULL HORIZON // IRIS"},
-    {"NH_IRIS_TEXT", "Iris here. The stones and caches remember what the sweep tries to erase. I will not draw you a path."},
-    {"NH_KEEL_TITLE_1", "Null Horizon: Keel"},
-    {"NH_KEEL_SUB_1", "Pilot of the dark docks"},
-    {"NH_KEEL_DESC_1", "Keel watches stations and derelict hulls. Open this hail when you want an orbital bearing."},
-    {"NH_KEEL_OBJ", "KEEL // Hear the pilot"},
-    {"NH_KEEL_MSG", "Answer Keel, pilot of the dark docks"},
-    {"NH_KEEL_TITLE", "NULL HORIZON // KEEL"},
-    {"NH_KEEL_TEXT", "Keel. If it floats and nobody claims it, I have seen it. Orbit is a rumor, not a corridor."},
-    {"NH_VESS_TITLE_1", "Null Horizon: Vess"},
-    {"NH_VESS_SUB_1", "Warden of the havens"},
-    {"NH_VESS_DESC_1", "Vess keeps shelters and the decision to hold or run. Open this hail when the sector itself is the question."},
-    {"NH_VESS_OBJ", "VESS // Hear the warden"},
-    {"NH_VESS_MSG", "Answer Vess, warden of the havens"},
-    {"NH_VESS_TITLE", "NULL HORIZON // VESS"},
-    {"NH_VESS_TEXT", "Vess. A haven is a place you can leave. Hold it or abandon it. I will not choose for you."},
-    {"NH_EVAC_SABLE_TITLE", "SABLE // MANIFEST"},
-    {"NH_EVAC_SABLE_TEXT", "Three names. One hull. I will not write the star. Ask your contact what the crew calls it. I will only write that you left."},
-    {"NH_EVAC_IRIS_OPT", "Call Iris aboard"},
-    {"NH_EVAC_MSG_BUOY", "Reach the radio mast. Sable calls it the muster buoy."},
+    {"NH_SW_SUB_1", "Switch whenever you want"},
+    {"NH_SW_DESC_1", "Open this from the log when you want to switch between running and fighting. Pick Close this, or press back, and the call ends."},
+    {"NH_SW_OBJ", "Switch, or close the call"},
+    {"NH_SW_MSG", "The call closes when you pick Close this."},
+    {"NH_SW_TITLE", "Change your mind"},
+    {"NH_SW_TEXT", "You can switch. Run, or stay and fight. Close this when you're done."},
+    {"NH_SW_OPT_STAY", "Close this"},
+    {"NH_SW_OPT_ESC", "I'm running"},
+    {"NH_SW_OPT_FGT", "I'm fighting"},
+    {"NH_SW_RES_ESCAPE", "You're running. Close this call."},
+    {"NH_SW_RES_FIGHT", "You're fighting. Close this call."},
+    {"NH_FIN_TITLE_1", "Null Horizon: The gate"},
+    {"NH_FIN_SUB_1", "Last stop"},
+    {"NH_FIN_DESC_1", "Running and fighting both end here. Warp on, then find a portal. That portal is the gate."},
+    {"NH_FIN_OBJ", "Reach the portal"},
+    {"NH_FIN_MSG_WARP", "Warp to another system"},
+    {"NH_FIN_MSG_GATE", "Get to the portal. That's the gate."},
+    {"NH_SITE_TITLE_1", "Null Horizon: Other places"},
+    {"NH_SITE_SUB_1", "Optional stops"},
+    {"NH_SITE_DESC_1", "Optional. A wreck, a ruin, an observatory, a radio tower, a plaque, and a big building. None of this is the main job."},
+    {"NH_SITE_OBJ", "Visit the marked places"},
+    {"NH_SITE_MSG_WRECK", "Get to the crashed freighter."},
+    {"NH_SITE_MSG_RUIN", "Get to the ruin."},
+    {"NH_SITE_MSG_SPIRE", "Get to the observatory."},
+    {"NH_SWARM_TITLE_1", "Null Horizon: They're coming back"},
+    {"NH_SWARM_SUB_1", "Four waves"},
+    {"NH_SWARM_DESC_1", "You put a base down, so they answer. Four waves: flankers, gunships, a harvester, then the swarm. Kill the wave you're on before the next one shows."},
+    {"NH_SWARM_OBJ", "Destroy this wave"},
+    {"NH_SUBJ_MSG", "Take the call. They're not done."},
+    {"NH_SUBJ_TITLE", "The sweep"},
+    {"NH_SUBJ_TEXT", "You built on my sweep. I don't hate you. I've got you on a list. The scouts are gone. I'm coming back, and it gets worse each time."},
+    {"NH_SUBJ_OPT", "Then come on"},
+    {"NH_SWARM_MSG_T2", "Wave 2. Kill the flankers."},
+    {"NH_SWARM_MSG_T3", "Wave 3. Kill the gunships."},
+    {"NH_SWARM_MSG_T4", "Wave 4. Kill the harvester."},
+    {"NH_SWARM_MSG_T5", "Wave 5. Kill the swarm."},
+    {"NH_PURSUE_TITLE_1", "Null Horizon: Slow sweep"},
+    {"NH_PURSUE_SUB_1", "They still come"},
+    {"NH_PURSUE_DESC_1", "Running doesn't stop them. Sable calls the gap a borrowed quiet. One hunter, then a null interval, then another. Three of them. Slower than a fight."},
+    {"NH_PURSUE_OBJ", "Wait out the gap"},
+    {"NH_PURSUE_MSG_1", "Null interval. The first hunter hasn't caught up."},
+    {"NH_PURSUE_MSG_2", "Null interval. That was one ship. The next one is late."},
+    {"NH_PURSUE_MSG_3", "Null interval. Last hunter before you have to leave."},
+    {"NH_EVAC_TITLE_1", "Null Horizon: Quiet star"},
+    {"NH_EVAC_SUB_1", "Leave together"},
+    {"NH_EVAC_DESC_1", "This call is only for the people who said yes. If someone never joined, they're still out there. Then you warp, and one hunter is still late."},
+    {"NH_EVAC_OBJ", "Leave with whoever joined"},
+    {"NH_EVAC_MSG", "Take the call. Whoever talks stays on it the whole time."},
+    {"NH_EVAC_IRIS_TITLE", "Iris"},
+    {"NH_EVAC_IRIS_TEXT", "Iris. The caches can burn. I cannot. I joined you, so I'm aboard."},
+    {"NH_EVAC_KEEL_OPT", "Keel, you're with me"},
+    {"NH_EVAC_KEEL_TITLE", "Keel"},
+    {"NH_EVAC_KEEL_TEXT", "Keel. I joined you. I left the dock dark. If they follow, they'll be slow."},
+    {"NH_EVAC_VESS_OPT", "Vess, you're with me"},
+    {"NH_EVAC_VESS_TITLE", "Vess"},
+    {"NH_EVAC_VESS_TEXT", "Vess. I joined you. The shelter's empty. Find us a quiet star."},
+    {"NH_EVAC_WARP_OPT", "Warp out"},
+    {"NH_EVAC_MSG_WARP", "Warp to a new system with the people who joined"},
+    {"NH_SITE_MSG_MAST", "Get to the radio tower."},
+    {"NH_SITE_MSG_STONE", "Get to the plaque."},
+    {"NH_SITE_MSG_TRADE", "Get to the big building."},
+    {"NH_ORB_TITLE_1", "Null Horizon: Off the ground"},
+    {"NH_ORB_SUB_1", "A station and a dead hull"},
+    {"NH_ORB_DESC_1", "Optional. Dock at the station, then visit a derelict freighter."},
+    {"NH_ORB_OBJ", "Visit the station and the hull"},
+    {"NH_ORB_MSG_DOCK", "Dock at the space station."},
+    {"NH_ORB_MSG_HULL", "Get to the derelict freighter."},
+    {"NH_IRIS_TITLE_1", "Null Horizon: Find Iris"},
+    {"NH_IRIS_SUB_1", "She's at a ruin"},
+    {"NH_IRIS_DESC_1", "Iris hasn't joined you. She's at a ruin. Ask her. Her glasswing stays on the call the whole time. Hatch the egg and summon her from the companion register."},
+    {"NH_IRIS_OBJ", "Find Iris and ask"},
+    {"NH_IRIS_MSG", "Iris isn't with you. Get to the ruin and ask."},
+    {"NH_IRIS_TITLE", "Iris"},
+    {"NH_IRIS_TEXT", "I'm Iris. I'm not on your ship. I've been at this ruin. Ask, and I'll come. The glasswing is me."},
+    {"NH_KEEL_TITLE_1", "Null Horizon: Find Keel"},
+    {"NH_KEEL_SUB_1", "He's at a wreck"},
+    {"NH_KEEL_DESC_1", "Keel hasn't joined you. He's at a crashed freighter. Ask him. His bird stays on the call the whole time. Hatch the egg and summon him from the companion register."},
+    {"NH_KEEL_OBJ", "Find Keel and ask"},
+    {"NH_KEEL_MSG", "Keel isn't with you. Get to the crashed freighter and ask."},
+    {"NH_KEEL_TITLE", "Keel"},
+    {"NH_KEEL_TEXT", "I'm Keel. I'm not on your ship. I've been at this wreck. Ask, and I'll come. The bird is me."},
+    {"NH_VESS_TITLE_1", "Null Horizon: Find Vess"},
+    {"NH_VESS_SUB_1", "She's in a shelter"},
+    {"NH_VESS_DESC_1", "Vess hasn't joined you. She's inside a shelter. Ask her. Her crab stays on the call the whole time. Hatch the egg and summon her from the companion register."},
+    {"NH_VESS_OBJ", "Find Vess and ask"},
+    {"NH_VESS_MSG", "Vess isn't with you. Go inside the shelter and ask."},
+    {"NH_VESS_TITLE", "Vess"},
+    {"NH_VESS_TEXT", "I'm Vess. I'm not on your ship. I've been in this shelter. Ask, and I'll come. The crab is me."},
+    {"NH_EVAC_SABLE_TITLE", "Sable"},
+    {"NH_EVAC_SABLE_TEXT", "I only write down the names that joined. If someone's missing, the list is short. You can still go. I won't name the star."},
+    {"NH_EVAC_IRIS_OPT", "Iris, you're with me"},
+    {"NH_EVAC_MSG_BUOY", "Get to the radio mast. That's the muster point."},
     {"NH_SABLE_TITLE_1", "Null Horizon: Sable"},
-    {"NH_SABLE_SUB_1", "Clerk of the margin"},
-    {"NH_SABLE_DESC_1", "Sable keeps a paper margin the lattice cannot index. Open her hail when you want to know how you are filed. She will not draw a route."},
-    {"NH_SABLE_OBJ", "MARGIN // Hear the clerk"},
-    {"NH_SABLE_MSG", "Answer Sable, clerk of the margin"},
-    {"NH_SABLE_TITLE", "SABLE // THE MARGIN"},
-    {"NH_SABLE_TEXT", "Sable. I do not work for the lattice, and I do not fly your ship. I file the people it has not named. You are in the margin. That is a kindness and a warning."},
-    {"NH_BORROW_MSG", "Sable is on the margin frequency."},
-    {"NH_BORROW_TITLE", "SABLE // BORROWED QUIET"},
-    {"NH_BORROW_TEXT", "The quiet you are standing in is borrowed. Spend it. A hunter is already late, which is not the same as gone."},
-    {"NH_BORROW_OPT", "Spend the quiet"},
-    {"NH_LAT2_MSG", "The lattice is rewriting your file."},
-    {"NH_LAT2_TITLE", "SUBJUGATOR // REFILED"},
-    {"NH_LAT2_TEXT", "Flankers are gone. I have refiled you. You are no longer a rumor."},
-    {"NH_LAT2_OPT", "Stay unlisted"},
-    {"NH_LAT3_MSG", "The lattice is rewriting your file again."},
-    {"NH_LAT3_TITLE", "SUBJUGATOR // COST"},
-    {"NH_LAT3_TEXT", "The gunships are scrap. You are costing me. I have no column for that."},
-    {"NH_LAT3_OPT", "Stay unlisted"},
-    {"NH_LAT4_MSG", "The lattice has lost the page."},
-    {"NH_LAT4_TITLE", "SUBJUGATOR // UNLISTED"},
-    {"NH_LAT4_TEXT", "The harvester is quiet. You are not in the index. I dislike that."},
-    {"NH_LAT4_OPT", "Stay unlisted"},
+    {"NH_SABLE_SUB_1", "She stays here"},
+    {"NH_SABLE_DESC_1", "Sable isn't coming with you. She keeps a list of people the sweep hasn't named. Your people are Iris, Keel, and Vess, and you have to go find them."},
+    {"NH_SABLE_OBJ", "Sable isn't crew"},
+    {"NH_SABLE_MSG", "Talk to Sable. She won't hand the others over."},
+    {"NH_SABLE_TITLE", "Sable"},
+    {"NH_SABLE_TEXT", "I'm Sable. I'm not coming with you. I write down people the sweep hasn't named. Iris, Keel, and Vess aren't mine to give. Go ask them."},
+    {"NH_BORROW_MSG", "Sable's on the line."},
+    {"NH_BORROW_TITLE", "Sable"},
+    {"NH_BORROW_TEXT", "This quiet is borrowed. Use it. A hunter is late. Late isn't gone."},
+    {"NH_BORROW_OPT", "I'll use it"},
+    {"NH_LAT2_MSG", "They're updating your file."},
+    {"NH_LAT2_TITLE", "Filed again"},
+    {"NH_LAT2_TEXT", "The flankers are gone. I filed you again. You are no longer a rumor."},
+    {"NH_LAT2_OPT", "Fine"},
+    {"NH_LAT3_MSG", "Another update."},
+    {"NH_LAT3_TITLE", "This is costing them"},
+    {"NH_LAT3_TEXT", "The gunships are scrap. You're costing me, and I don't have a column for that."},
+    {"NH_LAT3_OPT", "Fine"},
+    {"NH_LAT4_MSG", "They lost the page."},
+    {"NH_LAT4_TITLE", "Not on the list"},
+    {"NH_LAT4_TEXT", "The harvester's quiet. You're not in the index. I don't like that."},
+    {"NH_LAT4_OPT", "Good"},
 
+    {"NH_CREW_TITLE_1", "Null Horizon: You start alone"},
+    {"NH_CREW_SUB_1", "Go find them"},
+    {"NH_CREW_DESC_1", "You start alone. Iris is at a ruin. Keel is at a crashed freighter. Vess is inside a shelter. Open this and I'll send you to them. They aren't with you until they say yes."},
+    {"NH_CREW_OBJ", "Find the three and ask"},
+    {"NH_CREW_MSG", "Open this when you want to go find them."},
+    {"NH_CREW_TITLE", "You start alone"},
+    {"NH_CREW_TEXT", "I'm not handing you Iris, Keel, or Vess. Iris is at a ruin. Keel is at a crashed freighter. Vess is in a shelter. Go ask each of them. If one already talked and didn't join, I can send you back."},
+    {"NH_CREW_OPT", "Send me to them"},
+    {"NH_CREW_HOW_TITLE", "Ask them"},
+    {"NH_CREW_HOW_TEXT", "If they say yes, they join. You'll see their animal for the whole call. Hatch the egg and summon them from the companion register. That's them, walking with you."},
+    {"NH_CREW_HOW_OPT", "I'll go ask"},
+    {"NH_LEDGER_TITLE_1", "Null Horizon: Two stops"},
+    {"NH_LEDGER_SUB_1", "A stone, then a spire"},
+    {"NH_LEDGER_DESC_1", "Optional. A plaque, then an observatory. This isn't the main job. The main job is still the sweep, and finding the three."},
+    {"NH_LEDGER_OBJ", "Visit the plaque and the observatory"},
+    {"NH_LEDGER_MSG_STONE", "Get to the plaque."},
+    {"NH_LEDGER_MSG_SPIRE", "Get to the observatory."},
+    {"NH_VIGIL_TITLE_1", "Null Horizon: Hold a shelter"},
+    {"NH_VIGIL_SUB_1", "Just the building"},
+    {"NH_VIGIL_DESC_1", "Optional. Go inside a shelter and wait. Vess herself only joins if you find her and ask."},
+    {"NH_VIGIL_OBJ", "Wait inside a shelter"},
+    {"NH_VIGIL_MSG_DOOR", "Find a shelter and go inside."},
+    {"NH_VIGIL_MSG_QUIET", "Stay a minute."},
+    {"NH_MONO_TITLE_1", "Null Horizon: A monolith"},
+    {"NH_MONO_SUB_1", "You don't have to read it"},
+    {"NH_MONO_DESC_1", "Optional. Visit a monolith. Keel only joins if you find him and ask."},
+    {"NH_MONO_OBJ", "Reach a monolith"},
+    {"NH_MONO_MSG", "Get to a monolith. Read it or don't."},
+    {"NH_SCOUT_TITLE_1", "Null Horizon: One ship"},
+    {"NH_SCOUT_SUB_1", "You can ignore it"},
+    {"NH_SCOUT_DESC_1", "Optional. One of their ships shows up. You don't have to kill it."},
+    {"NH_SCOUT_OBJ", "Outlast the one ship"},
+    {"NH_IRIS_OPT", "Join my crew"},
+    {"NH_IRIS_JOIN_TITLE", "Iris is coming"},
+    {"NH_IRIS_JOIN_TEXT", "I'll come. Hatch the glasswing egg and summon me. I'll walk with you. Keel and Vess are still out there."},
+    {"NH_IRIS_JOIN_OPT", "Iris is with me"},
+    {"NH_KEEL_OPT", "Join my crew"},
+    {"NH_KEEL_JOIN_TITLE", "Keel is coming"},
+    {"NH_KEEL_JOIN_TEXT", "I'll come. Hatch the egg and summon me. I'll walk with you. Iris and Vess are still out there."},
+    {"NH_KEEL_JOIN_OPT", "Keel is with me"},
+    {"NH_VESS_OPT", "Join my crew"},
+    {"NH_VESS_JOIN_TITLE", "Vess is coming"},
+    {"NH_VESS_JOIN_TEXT", "I'll come. Hatch the egg and summon me. I'll walk with you. Iris and Keel are still out there."},
+    {"NH_VESS_JOIN_OPT", "Vess is with me"},
+    {"NH_TOWN_TITLE_1", "Null Horizon: The settlement"},
+    {"NH_TOWN_SUB_1", "People live here"},
+    {"NH_TOWN_DESC_1", "Optional. Go to a planetary settlement. People and animals should be in the square while you're there."},
+    {"NH_TOWN_OBJ", "Walk through the settlement"},
+    {"NH_TOWN_MSG", "Get to the settlement."},
+    {"NH_TOWN_TITLE", "We live here"},
+    {"NH_TOWN_TEXT", "We live here. It looks empty from the air. It isn't. We're not your crew."},
+    {"NH_TOWN_OPT", "Alright"},
+    {"NH_TOWN_STAY", "Stay in the square a bit. You'll see us."},
+    {"NH_SABLE_SIDE_OPT", "What else is there?"},
+    {"NH_SABLE_SIDE_TITLE", "Other marks"},
+    {"NH_SABLE_SIDE_TEXT", "Those are optional. The actual story is the sweep, and the three people you still have to find."},
+    {"NH_SABLE_SIDE_DONE", "Got it"},
+    {"NH_SABLE_CLOSE", "I'll find them myself"},
+    {"NH_SW_CLOSE", "Close the call"},
+    {"NH_SHIP_TITLE_1", "Null Horizon: The ship"},
+    {"NH_SHIP_SUB_1", "It wants you to stay"},
+    {"NH_SHIP_DESC_1", "After every warp the ship calls. It wants you to stand in this solar system. It gets meaner every time you leave."},
+    {"NH_SHIP_OBJ", "The ship calls after each warp"},
+    {"NH_SHIP_MSG", "The ship goes quiet until you warp."},
+    {"NH_SHIP_WHO", "Ship"},
+    {"NH_SHIP_HANG", "Hang up"},
+    {"NH_SHIP_X1", "Oh, you warped. Cute. You can stand in this solar system. I checked. Every warp you spend running makes the next one worse, and you just paid the first bit. Stay and fight, or jump again and let me enjoy being right."},
+    {"NH_SHIP_X2", "Second jump. The last system would have held. You can stand in this solar system too. The longer you wait, the meaner they get. I'm not angry. I'm keeping score, and the score is unkind."},
+    {"NH_SHIP_X3", "Three warps. You could have planted your feet in any of them. You can stand in this solar system, the one actually under you. Leave, and the next welcome is worse because you waited. I'll still be here. Unfortunately."},
+    {"NH_SHIP_X4", "I did the math while you were being brave with the hyperdrive. Every warp adds a tooth. You can stand in this solar system. The next one will not be kinder, because you waited. Stand your ground, or give me another chance to say I told you so."},
+    {"NH_SHIP_X5", "Still flying. Adorable. You can stand in this solar system. You won't. Every warp you wait, the next system gets worse, and I get meaner, which is the only part of this I like. Hang up and fight, or hang up and run. I will not be nicer."},
 };
 
 static const char* lookup_builtin_nh_loc(const char* id) {
@@ -425,7 +499,7 @@ static int json_extract_text(const char* body, char* out, size_t out_cap) {
     return j > 0;
 }
 
-static int query_ai_server(const char* loc_id, const char* orig_text, char* out_buf, size_t out_cap) {
+static int http_post(const char* path, const char* json_payload, int jlen, char* out_buf, size_t out_cap) {
     if (InterlockedCompareExchange(&g_wsa_ready, 1, 0) == 0) {
         WSADATA wsa;
         if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) {
@@ -445,42 +519,22 @@ static int query_ai_server(const char* loc_id, const char* orig_text, char* out_
     addr.sin_family = AF_INET;
     addr.sin_port = htons(AI_SERVER_PORT);
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-
     if (connect(s, (struct sockaddr*)&addr, sizeof(addr)) != 0) {
         closesocket(s);
         return 0;
     }
 
-    char esc_id[160];
-    char esc_orig[1200];
-    json_escape(loc_id, esc_id, sizeof(esc_id));
-    json_escape(orig_text, esc_orig, sizeof(esc_orig));
-
-    char json_payload[1536];
-    LONG act = g_current_act;
-    LONG bmode = g_branch_mode;
-    const char* branch_str = (bmode == 1) ? "escape" : ((bmode == 2) ? "fight" : "undecided");
-    int jlen = snprintf(
-        json_payload, sizeof(json_payload),
-        "{\"loc_id\":\"%s\",\"orig_text\":\"%s\",\"act\":%ld,\"branch\":\"%s\"}",
-        esc_id, esc_orig, (long)act, branch_str
-    );
-    if (jlen <= 0 || (size_t)jlen >= sizeof(json_payload)) {
-        closesocket(s);
-        return 0;
-    }
-
-    char req_buf[2048];
+    char req_buf[2400];
     int rlen = snprintf(
         req_buf, sizeof(req_buf),
-        "POST /rewrite HTTP/1.1\r\n"
+        "POST %s HTTP/1.1\r\n"
         "Host: 127.0.0.1:%d\r\n"
         "Content-Type: application/json\r\n"
         "Content-Length: %d\r\n"
         "Connection: close\r\n\r\n%s",
-        AI_SERVER_PORT, jlen, json_payload
+        path, AI_SERVER_PORT, jlen, json_payload
     );
-    if (rlen <= 0 || send(s, req_buf, rlen, 0) <= 0) {
+    if (rlen <= 0 || (size_t)rlen >= sizeof(req_buf) || send(s, req_buf, rlen, 0) <= 0) {
         closesocket(s);
         return 0;
     }
@@ -498,6 +552,25 @@ static int query_ai_server(const char* loc_id, const char* orig_text, char* out_
     const char* body = strstr(resp, "\r\n\r\n");
     if (!body) return 0;
     return json_extract_text(body + 4, out_buf, out_cap);
+}
+
+static int query_ai_server(const char* loc_id, const char* orig_text, char* out_buf, size_t out_cap) {
+    char esc_id[160];
+    char esc_orig[1200];
+    json_escape(loc_id, esc_id, sizeof(esc_id));
+    json_escape(orig_text, esc_orig, sizeof(esc_orig));
+
+    char json_payload[1536];
+    LONG act = g_current_act;
+    LONG bmode = g_branch_mode;
+    const char* branch_str = (bmode == 1) ? "escape" : ((bmode == 2) ? "fight" : "undecided");
+    int jlen = snprintf(
+        json_payload, sizeof(json_payload),
+        "{\"loc_id\":\"%s\",\"orig_text\":\"%s\",\"act\":%ld,\"branch\":\"%s\"}",
+        esc_id, esc_orig, (long)act, branch_str
+    );
+    if (jlen <= 0 || (size_t)jlen >= sizeof(json_payload)) return 0;
+    return http_post("/rewrite", json_payload, jlen, out_buf, out_cap);
 }
 
 static const char* maybe_rewrite_dialogue(const char* loc_id, const char* orig_res) {
@@ -518,7 +591,6 @@ static const char* maybe_rewrite_dialogue(const char* loc_id, const char* orig_r
         strncmp(loc_id, "ALL_TECHSHOP_", 13) == 0) {
         return orig_res;
     }
-
     LONG act = g_current_act;
     LONG bmode = g_branch_mode;
     uint64_t kh = fnv1a_upper(loc_id, 64) ^ (fnv1a_upper(orig_res, 512) << 1) ^ ((uint64_t)(act * 8 + bmode) * 0x9E3779B97F4A7C15ULL);
@@ -560,6 +632,7 @@ static const char* maybe_rewrite_dialogue(const char* loc_id, const char* orig_r
     log_msg("[Rewrite] %s -> %.96s", loc_id, out);
     return out;
 }
+
 
 static const char* Detour_GetText(void* lang_mgr, const char* fixed_id) {
     const char* res = g_orig_gettext(lang_mgr, fixed_id);
@@ -603,6 +676,65 @@ static void write_abs_jmp(uint8_t* at, uintptr_t dst) {
     at[1] = 0x25;
     *(uint32_t*)(at + 2) = 0;
     *(uint64_t*)(at + 6) = (uint64_t)dst;
+}
+
+static uint8_t* mapped_text(uintptr_t base, size_t* out_size) {
+    const IMAGE_DOS_HEADER* dos = (const IMAGE_DOS_HEADER*)base;
+    if (dos->e_magic != IMAGE_DOS_SIGNATURE) return NULL;
+    const IMAGE_NT_HEADERS64* nt = (const IMAGE_NT_HEADERS64*)(base + (uintptr_t)dos->e_lfanew);
+    if (nt->Signature != IMAGE_NT_SIGNATURE || nt->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR64_MAGIC) {
+        return NULL;
+    }
+    const IMAGE_SECTION_HEADER* section = IMAGE_FIRST_SECTION(nt);
+    for (WORD i = 0; i < nt->FileHeader.NumberOfSections; ++i) {
+        if (memcmp(section[i].Name, ".text", 5) == 0) {
+            *out_size = section[i].Misc.VirtualSize;
+            return (uint8_t*)(base + section[i].VirtualAddress);
+        }
+    }
+    return NULL;
+}
+
+/* mask byte 1 must match. mask byte 0 is the RIP displacement and is skipped. */
+static uint8_t* find_one(
+    uint8_t* start,
+    size_t size,
+    const uint8_t* pattern,
+    const uint8_t* mask,
+    size_t length,
+    int* out_count
+) {
+    uint8_t* found = NULL;
+    int count = 0;
+    uint8_t* cursor = start;
+    uint8_t* end = start + size;
+    while (cursor < end) {
+        MEMORY_BASIC_INFORMATION info;
+        if (!VirtualQuery(cursor, &info, sizeof(info))) break;
+        uint8_t* region_end = (uint8_t*)info.BaseAddress + info.RegionSize;
+        if (region_end <= cursor) break;
+        uint8_t* scan_end = region_end < end ? region_end : end;
+        DWORD protect = info.Protect & 0xFF;
+        int executable = protect == PAGE_EXECUTE || protect == PAGE_EXECUTE_READ ||
+            protect == PAGE_EXECUTE_READWRITE || protect == PAGE_EXECUTE_WRITECOPY;
+        if (info.State == MEM_COMMIT && executable && (info.Protect & PAGE_GUARD) == 0 &&
+            scan_end > cursor && (size_t)(scan_end - cursor) >= length) {
+            size_t span = (size_t)(scan_end - cursor);
+            for (size_t i = 0; i + length <= span; ++i) {
+                size_t j = 0;
+                for (; j < length; ++j) {
+                    if (mask[j] && cursor[i + j] != pattern[j]) break;
+                }
+                if (j == length) {
+                    count += 1;
+                    if (count == 1) found = cursor + i;
+                }
+            }
+        }
+        cursor = scan_end;
+    }
+    *out_count = count;
+    return count == 1 ? found : NULL;
 }
 
 static int install_hook(
@@ -690,13 +822,57 @@ static DWORD WINAPI init_thread(LPVOID param) {
     log_msg("[NullHorizon] Attached! NMS.exe base=0x%llx SizeOfImage=0x%lx",
             (unsigned long long)base, (unsigned long)img_sz);
 
-    /* 0x2c493b0: mov [rsp+10h], rsi; push rdi; sub rsp, 20h (10 bytes, zero RIP-rel) */
+    /* Prologues are zero RIP-relative, so the stolen bytes can be copied as-is. */
     const uint8_t sig_gt[10] = {0x48, 0x89, 0x74, 0x24, 0x10, 0x57, 0x48, 0x83, 0xEC, 0x20};
-    /* 0x2c49580: mov [rsp+10h], rbp; mov [rsp+18h], rsi; push rdi; sub rsp, 40h (15 bytes, zero RIP-rel) */
-    const uint8_t sig_gtc[15] = {0x48, 0x89, 0x6C, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x57, 0x48, 0x83, 0xEC, 0x40};
+    const uint8_t sig_gtc[15] = {
+        0x48, 0x89, 0x6C, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x57, 0x48, 0x83, 0xEC, 0x40
+    };
+    const uint8_t pat_gt[] = {
+        0x48, 0x89, 0x74, 0x24, 0x10, 0x57, 0x48, 0x83, 0xEC, 0x20,
+        0x48, 0x8B, 0x05, 0x00, 0x00, 0x00, 0x00,
+        0x48, 0x8B, 0xFA, 0x48, 0x8B, 0xF1, 0x48, 0x39, 0x42, 0x18
+    };
+    const uint8_t msk_gt[] = {
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 0, 0, 0, 0,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+    };
+    const uint8_t pat_gtc[] = {
+        0x48, 0x89, 0x6C, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x57, 0x48, 0x83, 0xEC, 0x40,
+        0x0F, 0x57, 0xC0, 0x49, 0x8B, 0xE8, 0x48, 0x8B, 0xF2, 0x48, 0x8B, 0xF9
+    };
+    const uint8_t msk_gtc[] = {
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+    };
+    _Static_assert(sizeof(pat_gt) == sizeof(msk_gt), "GetText pattern mask");
+    _Static_assert(sizeof(pat_gtc) == sizeof(msk_gtc), "GetTextCStr pattern mask");
 
-    int ok1 = install_hook(base + RVA_GETTEXT, sig_gt, sizeof(sig_gt), (uintptr_t)Detour_GetText, (void**)&g_orig_gettext);
-    int ok2 = install_hook(base + RVA_GETTEXT_CSTR, sig_gtc, sizeof(sig_gtc), (uintptr_t)Detour_GetTextCStr, (void**)&g_orig_gettext_cstr);
+    size_t text_size = 0;
+    uint8_t* text = mapped_text(base, &text_size);
+    int gt_count = 0;
+    int gtc_count = 0;
+    uint8_t* gt = text ? find_one(text, text_size, pat_gt, msk_gt, sizeof(pat_gt), &gt_count) : NULL;
+    uint8_t* gtc = text ? find_one(text, text_size, pat_gtc, msk_gtc, sizeof(pat_gtc), &gtc_count) : NULL;
+    if (!text) {
+        log_msg("[NullHorizon] No mapped .text section. Text hook skipped.");
+    }
+    if (!gt) {
+        log_msg("[NullHorizon] GetText pattern matched %d times. Hook skipped.", gt_count);
+    }
+    if (!gtc) {
+        log_msg("[NullHorizon] GetTextCStr pattern matched %d times. Hook skipped.", gtc_count);
+    }
+    int ok1 = 0;
+    int ok2 = 0;
+    if (gt) {
+        log_msg("[NullHorizon] GetText RVA 0x%llx", (unsigned long long)((uintptr_t)gt - base));
+        ok1 = install_hook((uintptr_t)gt, sig_gt, sizeof(sig_gt), (uintptr_t)Detour_GetText, (void**)&g_orig_gettext);
+    }
+    if (gtc) {
+        log_msg("[NullHorizon] GetTextCStr RVA 0x%llx", (unsigned long long)((uintptr_t)gtc - base));
+        ok2 = install_hook((uintptr_t)gtc, sig_gtc, sizeof(sig_gtc), (uintptr_t)Detour_GetTextCStr, (void**)&g_orig_gettext_cstr);
+    }
     log_msg("[NullHorizon] Hooks installed: GetText=%d GetTextCStr=%d", ok1, ok2);
     return 0;
 }

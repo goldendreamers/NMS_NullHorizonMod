@@ -9,199 +9,312 @@ Targets No Man's Sky Worlds-era (build 26924890 / MBINCompiler 7.15+) loose mod 
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from null_horizon.geometry import write_dragon_model  # noqa: E402
+from null_horizon.kobolds import (  # noqa: E402
+    LOC_ENTRIES as KOBOLD_LOC_ENTRIES,
+    write_knowledge_stones,
+    write_skins,
+)
+from null_horizon.crew_presence import (  # noqa: E402
+    ENCOUNTER_CREW,
+    ENCOUNTER_IRIS,
+    ENCOUNTER_KEEL,
+    ENCOUNTER_TOWN,
+    ENCOUNTER_VESS,
+    write_scenes,
+)
+from null_horizon.dragons import (  # noqa: E402
+    BODY as DRAGON_BODY,
+    HUNT_MISSION,
+    JOIN_REWARD,
+    LOC_ENTRIES as DRAGON_LOC_ENTRIES,
+    WYRM_ENCOUNTER,
+    WYRM_HEART,
+    WYRM_MISSION,
+)
+from null_horizon.lang import GAME_LANGUAGES, localised  # noqa: E402
 
 
 LOC_ENTRIES: list[tuple[str, str]] = [
     # Initial Single Mission: The Ultimatum (only Null Horizon mission active on start)
-    ("NH_ACT1_TITLE_1", "Null Horizon: The Ultimatum"),
-    ("NH_ACT1_SUB_1", "Subjugator Triangulation Inbound"),
+    ("NH_ACT1_TITLE_1", "Null Horizon: Run or fight"),
+    ("NH_ACT1_SUB_1", "They already know this system"),
     (
         "NH_ACT1_DESC_1",
-        "Encrypted Null Horizon telemetry locks onto your analog suit. Launch into space in your Starship to answer your Holo-Communicator and choose whether to Escape & Keep Running or Stay & Fight.",
+        "Get to your ship and take the call. You can run, or you can stay and fight, and you can switch later. You start alone. Iris is at a ruin, Keel is at a wreck, and Vess is in a shelter. They only come if you ask.",
     ),
-    ("NH_ACT1_OBJ", "ACT I // Answer Null Horizon Hail"),
-    ("NH_ACT1_MSG_COMMS", "Launch into Space in your Starship to answer the Null Horizon Ultimatum [X]"),
-    ("NH_ACT1_OSD_COMMS", "INCOMING NULL HORIZON INTERCEPT"),
+    ("NH_ACT1_OBJ", "Answer the call"),
+    ("NH_ACT1_MSG_COMMS", "Get in your ship and take the call. You're on your own for now."),
+    ("NH_ACT1_OSD_COMMS", "Incoming call"),
     # Branch Choice Dialog (GcAlienPuzzleTable inside NH_ACT1_AWAKEN)
-    ("NH_ULT_TITLE", "NULL HORIZON // TRANSMISSION INTERCEPT"),
+    ("NH_ULT_TITLE", "Run or fight"),
     (
         "NH_ULT_TEXT",
-        "Static tears open across your cockpit console. Subjugator hunter-killers are triangulation-locking your sector. Two survival protocols remain—make your call:",
+        "They've got this system. You can run, or you can fight. You can change your mind later. Iris, Keel, and Vess aren't with you until you find them and ask.",
     ),
-    ("NH_ULT_OPT_ESCAPE", "Keep Running — Cut transponder power and escape the system"),
-    ("NH_ULT_OPT_FIGHT", "Stay & Fight — Jam the lattice and engage incoming Subjugators"),
+    ("NH_ULT_OPT_ESCAPE", "I'm running"),
+    ("NH_ULT_OPT_FIGHT", "I'm staying to fight"),
     (
         "NH_ULT_RES_ESCAPE",
-        "Signal masked. Ghost Run coordinates uploaded—warp to a neighboring star system and disappear into the frontier.",
+        "Alright. You're running. They'll still send someone, just slower. Find Iris, Keel, and Vess yourself.",
     ),
     (
         "NH_ULT_RES_FIGHT",
-        "Lattice jammed! Subjugator raiders are dropping on your signature—destroy the squadron and seize an Ancient Monolith.",
+        "Alright. You're fighting. Shoot the first hunters. Iris, Keel, and Vess still have to be found.",
     ),
     # Branch A: Ghost Run (Escape & Keep Running)
     ("NH_ESC_TITLE_1", "Null Horizon: Ghost Run"),
-    ("NH_ESC_SUB_1", "Running Dark Across the Frontier"),
+    ("NH_ESC_SUB_1", "Keep moving"),
     (
         "NH_ESC_DESC_1",
-        "You chose to run. Hunters still come, one at a time, with a long null interval between them. Mask your wake, dock, then leave with Iris, Keel, and Vess for a new star system. The crew calls that system a quiet star.",
+        "You're running. A hunter still shows up now and then, with a long quiet between them. Iris is at a ruin, Keel is at a crashed freighter, and Vess is inside a shelter. Ask them. When they're with you, leave for a new system. The crew calls that one a quiet star.",
     ),
-    ("NH_ESC_OBJ", "GHOST RUN // Escape Subjugator Dragnet"),
-    ("NH_ESC_MSG_WARP", "Open the Galaxy Map in space and warp to a neighboring star system"),
-    ("NH_ESC_MSG_SHELTER", "Locate and reach a planetary Shelter to scrub residual tracking static"),
-    ("NH_ESC_MSG_STATION", "Dock inside the system Space Station to go completely dark"),
+    ("NH_ESC_OBJ", "Run, then leave with whoever came"),
+    ("NH_ESC_MSG_WARP", "Open the galaxy map and warp to another system"),
+    ("NH_ESC_MSG_SHELTER", "Find a shelter and get inside"),
+    ("NH_ESC_MSG_STATION", "Dock at the space station"),
     # Branch B: Stand & Fight (Stay & Fight)
-    ("NH_FGT_TITLE_1", "Null Horizon: Stand & Fight"),
-    ("NH_FGT_SUB_1", "Breaking the Subjugator Lattice"),
+    ("NH_FGT_TITLE_1", "Null Horizon: Stand and fight"),
+    ("NH_FGT_SUB_1", "Hold this place"),
     (
         "NH_FGT_DESC_1",
-        "You chose to stay and fight. Destroy the first hunter squadron, break a monolith cipher, and plant a haven. The lattice then strikes back in heavier waves. Destroy every ship in a wave before the next one comes.",
+        "You're fighting. Kill the hunters, go to a monolith, and put down a base. After that they come back harder, and you have to wipe each wave. Iris, Keel, and Vess still aren't with you until you ask them.",
     ),
-    ("NH_FGT_OBJ", "STAND & FIGHT // Clear Raiders & Hold Sector"),
-    ("NH_FGT_MSG_COMBAT", "Destroy the pursuing Subjugator raiders in space combat"),
-    ("NH_FGT_MSG_MONO", "Locate and commune with an Ancient Monolith to break the lattice cipher"),
-    ("NH_FGT_MSG_BASE", "Construct a Base Computer or habitat part to anchor a Haven relay"),
-    ("NH_SWARM_TITLE_1", "Null Horizon: Lattice Counterattack"),
-    ("NH_SWARM_SUB_1", "The Subjugator strikes back"),
+    ("NH_FGT_OBJ", "Clear the hunters and hold the sector"),
+    ("NH_FGT_MSG_COMBAT", "Destroy the hunters"),
+    ("NH_FGT_MSG_MONO", "Find a monolith and use it"),
+    ("NH_FGT_MSG_BASE", "Place a base computer, or any base part"),
+    ("NH_SWARM_TITLE_1", "Null Horizon: They're coming back"),
+    ("NH_SWARM_SUB_1", "Four waves"),
     (
         "NH_SWARM_DESC_1",
-        "The lattice answers the haven. Four waves come in order: flankers, a gunship wing, a harvester, then the swarm. Destroy every ship in a wave before the next one arrives.",
+        "You put a base down, so they answer. Four waves: flankers, gunships, a harvester, then the swarm. Kill the wave you're on before the next one shows.",
     ),
-    ("NH_SWARM_OBJ", "COUNTERATTACK // Destroy the wave"),
-    ("NH_SUBJ_MSG", "Answer the Subjugator. The only way on is to fight it."),
-    ("NH_SUBJ_TITLE", "SUBJUGATOR LATTICE"),
-    ("NH_SUBJ_TEXT", "You planted a haven on my sweep. I do not hate you. I index you. Recon is gone. I am coming back, heavier each time."),
-    ("NH_SUBJ_OPT", "Fight the lattice back"),
-    ("NH_SWARM_MSG_T2", "Wave 2: destroy the flanker wing"),
-    ("NH_SWARM_MSG_T3", "Wave 3: destroy the heavy gunship wing"),
-    ("NH_SWARM_MSG_T4", "Wave 4: destroy the harvester"),
-    ("NH_SWARM_MSG_T5", "Wave 5: destroy the Subjugator swarm"),
-    ("NH_PURSUE_TITLE_1", "Null Horizon: Slow Sweep"),
-    ("NH_PURSUE_SUB_1", "It still comes"),
+    ("NH_SWARM_OBJ", "Destroy this wave"),
+    ("NH_SUBJ_MSG", "Take the call. They're not done."),
+    ("NH_SUBJ_TITLE", "The sweep"),
+    ("NH_SUBJ_TEXT", "You built on my sweep. I don't hate you. I've got you on a list. The scouts are gone. I'm coming back, and it gets worse each time."),
+    ("NH_SUBJ_OPT", "Then come on"),
+    ("NH_SWARM_MSG_T2", "Wave 2. Kill the flankers."),
+    ("NH_SWARM_MSG_T3", "Wave 3. Kill the gunships."),
+    ("NH_SWARM_MSG_T4", "Wave 4. Kill the harvester."),
+    ("NH_SWARM_MSG_T5", "Wave 5. Kill the swarm."),
+    ("NH_PURSUE_TITLE_1", "Null Horizon: Slow sweep"),
+    ("NH_PURSUE_SUB_1", "They still come"),
     (
         "NH_PURSUE_DESC_1",
-        "Running does not stop the lattice. Sable calls the gap a borrowed quiet. One hunter, then a null interval, then another. Three hunters. They are slower than a fight.",
+        "Running doesn't stop them. Sable calls the gap a borrowed quiet. One hunter, then a null interval, then another. Three of them. Slower than a fight.",
     ),
-    ("NH_PURSUE_OBJ", "SLOW SWEEP // Outlast the null interval"),
-    ("NH_PURSUE_MSG_1", "Null interval. The first hunter is still catching up."),
-    ("NH_PURSUE_MSG_2", "Null interval. One hunter is not the whole lattice. The next is already late."),
-    ("NH_PURSUE_MSG_3", "Null interval. This is the last hunter until the crew musters."),
-    ("NH_EVAC_TITLE_1", "Null Horizon: Quiet Star"),
-    ("NH_EVAC_SUB_1", "Leave with the crew"),
+    ("NH_PURSUE_OBJ", "Wait out the gap"),
+    ("NH_PURSUE_MSG_1", "Null interval. The first hunter hasn't caught up."),
+    ("NH_PURSUE_MSG_2", "Null interval. That was one ship. The next one is late."),
+    ("NH_PURSUE_MSG_3", "Null interval. Last hunter before you have to leave."),
+    ("NH_EVAC_TITLE_1", "Null Horizon: Quiet star"),
+    ("NH_EVAC_SUB_1", "Leave together"),
     (
         "NH_EVAC_DESC_1",
-        "Sable stamps the manifest and will not write the star's name. Iris, Keel, and Vess board at the muster buoy, a radio mast. Then you warp, with one hunter still late.",
+        "This call is only for the people who said yes. If someone never joined, they're still out there. Then you warp, and one hunter is still late.",
     ),
-    ("NH_EVAC_OBJ", "QUIET STAR // Warp out with the crew"),
-    ("NH_EVAC_MSG", "Answer the crew. All three leave with you."),
-    ("NH_EVAC_IRIS_TITLE", "IRIS // ABOARD"),
-    ("NH_EVAC_IRIS_TEXT", "Iris. The caches can burn. I cannot. I am aboard."),
-    ("NH_EVAC_KEEL_OPT", "Bring Keel aboard"),
-    ("NH_EVAC_KEEL_TITLE", "KEEL // ABOARD"),
-    ("NH_EVAC_KEEL_TEXT", "Keel. I left the dock dark. If the lattice follows, it follows slow."),
-    ("NH_EVAC_VESS_OPT", "Bring Vess aboard"),
-    ("NH_EVAC_VESS_TITLE", "VESS // ABOARD"),
-    ("NH_EVAC_VESS_TEXT", "Vess. The haven is empty. Three of us, one hull. Find us a quiet star."),
-    ("NH_EVAC_WARP_OPT", "Warp out with the crew"),
-    ("NH_EVAC_MSG_WARP", "Warp to a new star system with Iris, Keel, and Vess aboard"),
-    ("NH_EVAC_SABLE_TITLE", "SABLE // MANIFEST"),
-    ("NH_EVAC_SABLE_TEXT", "Three names. One hull. I will not write the star. Ask your contact what the crew calls it. I will only write that you left."),
-    ("NH_EVAC_IRIS_OPT", "Call Iris aboard"),
-    ("NH_EVAC_MSG_BUOY", "Reach the radio mast. Sable calls it the muster buoy."),
+    ("NH_EVAC_OBJ", "Leave with whoever joined"),
+    ("NH_EVAC_MSG", "Take the call. Whoever talks stays on it the whole time."),
+    ("NH_EVAC_IRIS_TITLE", "Iris"),
+    ("NH_EVAC_IRIS_TEXT", "Iris. The caches can burn. I cannot. I joined you, so I'm aboard."),
+    ("NH_EVAC_KEEL_OPT", "Keel, you're with me"),
+    ("NH_EVAC_KEEL_TITLE", "Keel"),
+    ("NH_EVAC_KEEL_TEXT", "Keel. I joined you. I left the dock dark. If they follow, they'll be slow."),
+    ("NH_EVAC_VESS_OPT", "Vess, you're with me"),
+    ("NH_EVAC_VESS_TITLE", "Vess"),
+    ("NH_EVAC_VESS_TEXT", "Vess. I joined you. The shelter's empty. Find us a quiet star."),
+    ("NH_EVAC_WARP_OPT", "Warp out"),
+    ("NH_EVAC_MSG_WARP", "Warp to a new system with the people who joined"),
+    ("NH_EVAC_SABLE_TITLE", "Sable"),
+    ("NH_EVAC_SABLE_TEXT", "I only write down the names that joined. If someone's missing, the list is short. You can still go. I won't name the star."),
+    ("NH_EVAC_IRIS_OPT", "Iris, you're with me"),
+    ("NH_EVAC_MSG_BUOY", "Get to the radio mast. That's the muster point."),
     ("NH_SABLE_TITLE_1", "Null Horizon: Sable"),
-    ("NH_SABLE_SUB_1", "Clerk of the margin"),
+    ("NH_SABLE_SUB_1", "She stays here"),
     (
         "NH_SABLE_DESC_1",
-        "Sable keeps a paper margin the lattice cannot index. Open her hail when you want to know how you are filed. She will not draw a route.",
+        "Sable isn't coming with you. She keeps a list of people the sweep hasn't named. Your people are Iris, Keel, and Vess, and you have to go find them.",
     ),
-    ("NH_SABLE_OBJ", "MARGIN // Hear the clerk"),
-    ("NH_SABLE_MSG", "Answer Sable, clerk of the margin"),
-    ("NH_SABLE_TITLE", "SABLE // THE MARGIN"),
-    ("NH_SABLE_TEXT", "Sable. I do not work for the lattice, and I do not fly your ship. I file the people it has not named. You are in the margin. That is a kindness and a warning."),
-    ("NH_BORROW_MSG", "Sable is on the margin frequency."),
-    ("NH_BORROW_TITLE", "SABLE // BORROWED QUIET"),
-    ("NH_BORROW_TEXT", "The quiet you are standing in is borrowed. Spend it. A hunter is already late, which is not the same as gone."),
-    ("NH_BORROW_OPT", "Spend the quiet"),
-    ("NH_LAT2_MSG", "The lattice is rewriting your file."),
-    ("NH_LAT2_TITLE", "SUBJUGATOR // REFILED"),
-    ("NH_LAT2_TEXT", "Flankers are gone. I have refiled you. You are no longer a rumor."),
-    ("NH_LAT2_OPT", "Stay unlisted"),
-    ("NH_LAT3_MSG", "The lattice is rewriting your file again."),
-    ("NH_LAT3_TITLE", "SUBJUGATOR // COST"),
-    ("NH_LAT3_TEXT", "The gunships are scrap. You are costing me. I have no column for that."),
-    ("NH_LAT3_OPT", "Stay unlisted"),
-    ("NH_LAT4_MSG", "The lattice has lost the page."),
-    ("NH_LAT4_TITLE", "SUBJUGATOR // UNLISTED"),
-    ("NH_LAT4_TEXT", "The harvester is quiet. You are not in the index. I dislike that."),
-    ("NH_LAT4_OPT", "Stay unlisted"),
+    ("NH_SABLE_OBJ", "Sable isn't crew"),
+    ("NH_SABLE_MSG", "Talk to Sable. She won't hand the others over."),
+    ("NH_SABLE_TITLE", "Sable"),
+    ("NH_SABLE_TEXT", "I'm Sable. I'm not coming with you. I write down people the sweep hasn't named. Iris, Keel, and Vess aren't mine to give. Go ask them."),
+    ("NH_BORROW_MSG", "Sable's on the line."),
+    ("NH_BORROW_TITLE", "Sable"),
+    ("NH_BORROW_TEXT", "This quiet is borrowed. Use it. A hunter is late. Late isn't gone."),
+    ("NH_BORROW_OPT", "I'll use it"),
+    ("NH_LAT2_MSG", "They're updating your file."),
+    ("NH_LAT2_TITLE", "Filed again"),
+    ("NH_LAT2_TEXT", "The flankers are gone. I filed you again. You are no longer a rumor."),
+    ("NH_LAT2_OPT", "Fine"),
+    ("NH_LAT3_MSG", "Another update."),
+    ("NH_LAT3_TITLE", "This is costing them"),
+    ("NH_LAT3_TEXT", "The gunships are scrap. You're costing me, and I don't have a column for that."),
+    ("NH_LAT3_OPT", "Fine"),
+    ("NH_LAT4_MSG", "They lost the page."),
+    ("NH_LAT4_TITLE", "Not on the list"),
+    ("NH_LAT4_TEXT", "The harvester's quiet. You're not in the index. I don't like that."),
+    ("NH_LAT4_OPT", "Good"),
+    ("NH_CREW_TITLE_1", "Null Horizon: You start alone"),
+    ("NH_CREW_SUB_1", "Go find them"),
+    (
+        "NH_CREW_DESC_1",
+        "You start alone. Iris is at a ruin. Keel is at a crashed freighter. Vess is inside a shelter. Open this and I'll send you to them. They aren't with you until they say yes.",
+    ),
+    ("NH_CREW_OBJ", "Find the three and ask"),
+    ("NH_CREW_MSG", "Open this when you want to go find them."),
+    ("NH_CREW_TITLE", "You start alone"),
+    ("NH_CREW_TEXT", "I'm not handing you Iris, Keel, or Vess. Iris is at a ruin. Keel is at a crashed freighter. Vess is in a shelter. Go ask each of them. If one already talked and didn't join, I can send you back."),
+    ("NH_CREW_OPT", "Send me to them"),
+    ("NH_CREW_HOW_TITLE", "Ask them"),
+    ("NH_CREW_HOW_TEXT", "If they say yes, they join. You'll see their animal for the whole call. Hatch the egg and summon them from the companion register. That's them, walking with you."),
+    ("NH_CREW_HOW_OPT", "I'll go ask"),
+    ("NH_LEDGER_TITLE_1", "Null Horizon: Two stops"),
+    ("NH_LEDGER_SUB_1", "A stone, then a spire"),
+    (
+        "NH_LEDGER_DESC_1",
+        "Optional. A plaque, then an observatory. This isn't the main job. The main job is still the sweep, and finding the three.",
+    ),
+    ("NH_LEDGER_OBJ", "Visit the plaque and the observatory"),
+    ("NH_LEDGER_MSG_STONE", "Get to the plaque."),
+    ("NH_LEDGER_MSG_SPIRE", "Get to the observatory."),
+    ("NH_VIGIL_TITLE_1", "Null Horizon: Hold a shelter"),
+    ("NH_VIGIL_SUB_1", "Just the building"),
+    (
+        "NH_VIGIL_DESC_1",
+        "Optional. Go inside a shelter and wait. Vess herself only joins if you find her and ask.",
+    ),
+    ("NH_VIGIL_OBJ", "Wait inside a shelter"),
+    ("NH_VIGIL_MSG_DOOR", "Find a shelter and go inside."),
+    ("NH_VIGIL_MSG_QUIET", "Stay a minute."),
+    ("NH_MONO_TITLE_1", "Null Horizon: A monolith"),
+    ("NH_MONO_SUB_1", "You don't have to read it"),
+    (
+        "NH_MONO_DESC_1",
+        "Optional. Visit a monolith. Keel only joins if you find him and ask.",
+    ),
+    ("NH_MONO_OBJ", "Reach a monolith"),
+    ("NH_MONO_MSG", "Get to a monolith. Read it or don't."),
+    ("NH_SCOUT_TITLE_1", "Null Horizon: One ship"),
+    ("NH_SCOUT_SUB_1", "You can ignore it"),
+    (
+        "NH_SCOUT_DESC_1",
+        "Optional. One of their ships shows up. You don't have to kill it.",
+    ),
+    ("NH_SCOUT_OBJ", "Outlast the one ship"),
     # Shared Survey Prompt Hints
-    ("NH_SURVEY_OSD", "SUBJUGATOR SIGNAL DETECTED"),
-    ("NH_SURVEY_HUD", "Null Horizon Signal Sweep"),
+    ("NH_SURVEY_OSD", "Signal"),
+    ("NH_SURVEY_HUD", "Null Horizon sweep"),
     ("NH_SW_TITLE_1", "Null Horizon: Change Protocol"),
-    ("NH_SW_SUB_1", "The choice stays open"),
+    ("NH_SW_SUB_1", "Switch whenever you want"),
     (
         "NH_SW_DESC_1",
-        "Open this whenever you want to stop running and fight, or stop fighting and run. The quest you pick replaces the one you are on, and the quest you leave is cleared from the log.",
+        "Open this from the log when you want to switch between running and fighting. Pick Close this, or press back, and the call ends.",
     ),
-    ("NH_SW_OBJ", "CHANGE PROTOCOL // Pick the other path"),
-    ("NH_SW_MSG", "Answer the communicator to change between Ghost Run and Stand & Fight"),
-    ("NH_SW_TITLE", "NULL HORIZON // CHANGE PROTOCOL"),
-    ("NH_SW_TEXT", "Your last choice is not a lock. Keep the protocol you have, or take the other one now."),
-    ("NH_SW_OPT_STAY", "Keep my current protocol"),
-    ("NH_SW_OPT_ESC", "Change to Ghost Run — keep running"),
-    ("NH_SW_OPT_FGT", "Change to Stand & Fight"),
-    ("NH_SW_RES_ESCAPE", "Ghost Run is live. Put distance between you and the sweep."),
-    ("NH_SW_RES_FIGHT", "Stand & Fight is live. Hold the sector."),
-    ("NH_FIN_TITLE_1", "Null Horizon: Sanctuary Gate"),
-    ("NH_FIN_SUB_1", "Beyond the sweep"),
+    ("NH_SW_OBJ", "Switch, or close the call"),
+    ("NH_SW_MSG", "The call closes when you pick Close this."),
+    ("NH_SW_TITLE", "Change your mind"),
+    ("NH_SW_TEXT", "You can switch. Run, or stay and fight. Close this when you're done."),
+    ("NH_SW_OPT_STAY", "Close this"),
+    ("NH_SW_OPT_ESC", "I'm running"),
+    ("NH_SW_OPT_FGT", "I'm fighting"),
+    ("NH_SW_RES_ESCAPE", "You're running. Close this call."),
+    ("NH_SW_RES_FIGHT", "You're fighting. Close this call."),
+    ("NH_FIN_TITLE_1", "Null Horizon: The gate"),
+    ("NH_FIN_SUB_1", "Last stop"),
     (
         "NH_FIN_DESC_1",
-        "Running and fighting both end here. Warp onward and reach a planetary Portal. That portal is the sanctuary gate.",
+        "Running and fighting both end here. Warp on, then find a portal. That portal is the gate.",
     ),
-    ("NH_FIN_OBJ", "SANCTUARY // Reach the gate"),
-    ("NH_FIN_MSG_WARP", "Warp to another star system"),
-    ("NH_FIN_MSG_GATE", "Reach the planetary Portal. That is the sanctuary gate."),
-    ("NH_SITE_TITLE_1", "Null Horizon: Field Structures"),
-    ("NH_SITE_SUB_1", "Marks on the frontier"),
+    ("NH_FIN_OBJ", "Reach the portal"),
+    ("NH_FIN_MSG_WARP", "Warp to another system"),
+    ("NH_FIN_MSG_GATE", "Get to the portal. That's the gate."),
+    ("NH_SITE_TITLE_1", "Null Horizon: Other places"),
+    ("NH_SITE_SUB_1", "Optional stops"),
     (
         "NH_SITE_DESC_1",
-        "Structures are marked on this frontier: a Subjugator wreck, an analog cache, a listening spire, a radio mast, a boundary stone, and a trade spur.",
+        "Optional. A wreck, a ruin, an observatory, a radio tower, a plaque, and a big building. None of this is the main job.",
     ),
-    ("NH_SITE_OBJ", "STRUCTURES // Visit the marked sites"),
-    ("NH_SITE_MSG_WRECK", "Reach the crashed freighter. It is a Subjugator wreck."),
-    ("NH_SITE_MSG_RUIN", "Reach the ruin. It is an analog cache."),
-    ("NH_SITE_MSG_SPIRE", "Reach the observatory. It is a listening spire."),
-    ("NH_SITE_MSG_MAST", "Reach the radio mast. It is still listening."),
-    ("NH_SITE_MSG_STONE", "Reach the plaque. It is a boundary stone."),
-    ("NH_SITE_MSG_TRADE", "Reach the large frontier building. The crew calls it a trade spur."),
-    ("NH_ORB_TITLE_1", "Null Horizon: Orbital Marks"),
-    ("NH_ORB_SUB_1", "Structures off the ground"),
-    ("NH_ORB_DESC_1", "Two marks sit off the ground: the system's orbital dock, and a derelict hull."),
-    ("NH_ORB_OBJ", "ORBIT // Visit the marked hulls"),
-    ("NH_ORB_MSG_DOCK", "Dock at the space station. It is the orbital dock."),
-    ("NH_ORB_MSG_HULL", "Reach the derelict freighter. It is a dead hull."),
-    ("NH_IRIS_TITLE_1", "Null Horizon: Iris"),
-    ("NH_IRIS_SUB_1", "Archivist of the caches"),
-    ("NH_IRIS_DESC_1", "Iris keeps the analog caches and boundary stones. Open her hail when you want the ground archives, not a route."),
-    ("NH_IRIS_OBJ", "IRIS // Hear the archivist"),
-    ("NH_IRIS_MSG", "Answer Iris, archivist of the caches"),
-    ("NH_IRIS_TITLE", "NULL HORIZON // IRIS"),
-    ("NH_IRIS_TEXT", "Iris here. The stones and caches remember what the sweep tries to erase. I will not draw you a path."),
-    ("NH_KEEL_TITLE_1", "Null Horizon: Keel"),
-    ("NH_KEEL_SUB_1", "Pilot of the dark docks"),
-    ("NH_KEEL_DESC_1", "Keel watches stations and derelict hulls. Open this hail when you want an orbital bearing."),
-    ("NH_KEEL_OBJ", "KEEL // Hear the pilot"),
-    ("NH_KEEL_MSG", "Answer Keel, pilot of the dark docks"),
-    ("NH_KEEL_TITLE", "NULL HORIZON // KEEL"),
-    ("NH_KEEL_TEXT", "Keel. If it floats and nobody claims it, I have seen it. Orbit is a rumor, not a corridor."),
-    ("NH_VESS_TITLE_1", "Null Horizon: Vess"),
-    ("NH_VESS_SUB_1", "Warden of the havens"),
-    ("NH_VESS_DESC_1", "Vess keeps shelters and the decision to hold or run. Open this hail when the sector itself is the question."),
-    ("NH_VESS_OBJ", "VESS // Hear the warden"),
-    ("NH_VESS_MSG", "Answer Vess, warden of the havens"),
-    ("NH_VESS_TITLE", "NULL HORIZON // VESS"),
-    ("NH_VESS_TEXT", "Vess. A haven is a place you can leave. Hold it or abandon it. I will not choose for you."),
+    ("NH_SITE_OBJ", "Visit the marked places"),
+    ("NH_SITE_MSG_WRECK", "Get to the crashed freighter."),
+    ("NH_SITE_MSG_RUIN", "Get to the ruin."),
+    ("NH_SITE_MSG_SPIRE", "Get to the observatory."),
+    ("NH_SITE_MSG_MAST", "Get to the radio tower."),
+    ("NH_SITE_MSG_STONE", "Get to the plaque."),
+    ("NH_SITE_MSG_TRADE", "Get to the big building."),
+    ("NH_ORB_TITLE_1", "Null Horizon: Off the ground"),
+    ("NH_ORB_SUB_1", "A station and a dead hull"),
+    ("NH_ORB_DESC_1", "Optional. Dock at the station, then visit a derelict freighter."),
+    ("NH_ORB_OBJ", "Visit the station and the hull"),
+    ("NH_ORB_MSG_DOCK", "Dock at the space station."),
+    ("NH_ORB_MSG_HULL", "Get to the derelict freighter."),
+    ("NH_IRIS_TITLE_1", "Null Horizon: Find Iris"),
+    ("NH_IRIS_SUB_1", "She's at a ruin"),
+    ("NH_IRIS_DESC_1", "Iris hasn't joined you. She's at a ruin. Ask her. Her glasswing stays on the call the whole time. Hatch the egg and summon her from the companion register."),
+    ("NH_IRIS_OBJ", "Find Iris and ask"),
+    ("NH_IRIS_MSG", "Iris isn't with you. Get to the ruin and ask."),
+    ("NH_IRIS_TITLE", "Iris"),
+    ("NH_IRIS_TEXT", "I'm Iris. I'm not on your ship. I've been at this ruin. Ask, and I'll come. The glasswing is me."),
+    ("NH_IRIS_OPT", "Join my crew"),
+    ("NH_IRIS_JOIN_TITLE", "Iris is coming"),
+    ("NH_IRIS_JOIN_TEXT", "I'll come. Hatch the glasswing egg and summon me. I'll walk with you. Keel and Vess are still out there."),
+    ("NH_IRIS_JOIN_OPT", "Iris is with me"),
+    ("NH_KEEL_TITLE_1", "Null Horizon: Find Keel"),
+    ("NH_KEEL_SUB_1", "He's at a wreck"),
+    ("NH_KEEL_DESC_1", "Keel hasn't joined you. He's at a crashed freighter. Ask him. His bird stays on the call the whole time. Hatch the egg and summon him from the companion register."),
+    ("NH_KEEL_OBJ", "Find Keel and ask"),
+    ("NH_KEEL_MSG", "Keel isn't with you. Get to the crashed freighter and ask."),
+    ("NH_KEEL_TITLE", "Keel"),
+    ("NH_KEEL_TEXT", "I'm Keel. I'm not on your ship. I've been at this wreck. Ask, and I'll come. The bird is me."),
+    ("NH_KEEL_OPT", "Join my crew"),
+    ("NH_KEEL_JOIN_TITLE", "Keel is coming"),
+    ("NH_KEEL_JOIN_TEXT", "I'll come. Hatch the egg and summon me. I'll walk with you. Iris and Vess are still out there."),
+    ("NH_KEEL_JOIN_OPT", "Keel is with me"),
+    ("NH_VESS_TITLE_1", "Null Horizon: Find Vess"),
+    ("NH_VESS_SUB_1", "She's in a shelter"),
+    ("NH_VESS_DESC_1", "Vess hasn't joined you. She's inside a shelter. Ask her. Her crab stays on the call the whole time. Hatch the egg and summon her from the companion register."),
+    ("NH_VESS_OBJ", "Find Vess and ask"),
+    ("NH_VESS_MSG", "Vess isn't with you. Go inside the shelter and ask."),
+    ("NH_VESS_TITLE", "Vess"),
+    ("NH_VESS_TEXT", "I'm Vess. I'm not on your ship. I've been in this shelter. Ask, and I'll come. The crab is me."),
+    ("NH_VESS_OPT", "Join my crew"),
+    ("NH_VESS_JOIN_TITLE", "Vess is coming"),
+    ("NH_VESS_JOIN_TEXT", "I'll come. Hatch the egg and summon me. I'll walk with you. Iris and Keel are still out there."),
+    ("NH_VESS_JOIN_OPT", "Vess is with me"),
+    ("NH_TOWN_TITLE_1", "Null Horizon: The settlement"),
+    ("NH_TOWN_SUB_1", "People live here"),
+    ("NH_TOWN_DESC_1", "Optional. Go to a planetary settlement. People and animals should be in the square while you're there."),
+    ("NH_TOWN_OBJ", "Walk through the settlement"),
+    ("NH_TOWN_MSG", "Get to the settlement."),
+    ("NH_TOWN_TITLE", "We live here"),
+    ("NH_TOWN_TEXT", "We live here. It looks empty from the air. It isn't. We're not your crew."),
+    ("NH_TOWN_OPT", "Alright"),
+    ("NH_TOWN_STAY", "Stay in the square a bit. You'll see us."),
+    ("NH_SABLE_SIDE_OPT", "What else is there?"),
+    ("NH_SABLE_SIDE_TITLE", "Other marks"),
+    ("NH_SABLE_SIDE_TEXT", "Those are optional. The actual story is the sweep, and the three people you still have to find."),
+    ("NH_SABLE_SIDE_DONE", "Got it"),
+    ("NH_SABLE_CLOSE", "I'll find them myself"),
+    ("NH_SW_CLOSE", "Close the call"),
+    ("NH_SHIP_TITLE_1", "Null Horizon: The ship"),
+    ("NH_SHIP_SUB_1", "It wants you to stay"),
+    ("NH_SHIP_DESC_1", "After every warp the ship calls. It wants you to stand in this solar system. It gets meaner every time you leave."),
+    ("NH_SHIP_OBJ", "The ship calls after each warp"),
+    ("NH_SHIP_MSG", "The ship goes quiet until you warp."),
+    ("NH_SHIP_WHO", "Ship"),
+    ("NH_SHIP_HANG", "Hang up"),
+    ("NH_SHIP_X1", "Oh, you warped. Cute. You can stand in this solar system. I checked. Every warp you spend running makes the next one worse, and you just paid the first bit. Stay and fight, or jump again and let me enjoy being right."),
+    ("NH_SHIP_X2", "Second jump. The last system would have held. You can stand in this solar system too. The longer you wait, the meaner they get. I'm not angry. I'm keeping score, and the score is unkind."),
+    ("NH_SHIP_X3", "Three warps. You could have planted your feet in any of them. You can stand in this solar system, the one actually under you. Leave, and the next welcome is worse because you waited. I'll still be here. Unfortunately."),
+    ("NH_SHIP_X4", "I did the math while you were being brave with the hyperdrive. Every warp adds a tooth. You can stand in this solar system. The next one will not be kinder, because you waited. Stand your ground, or give me another chance to say I told you so."),
+    ("NH_SHIP_X5", "Still flying. Adorable. You can stand in this solar system. You won't. Every warp you wait, the next system gets worse, and I get meaner, which is the only part of this I like. Hang up and fight, or hang up and run. I will not be nicer."),
 ]
 
 
@@ -212,16 +325,14 @@ def build_loctable_mxml() -> str:
         '<Data template="cTkLocalisationTable">',
         '\t<Property name="Table">',
     ]
-    for loc_id, text in LOC_ENTRIES:
+    for loc_id, text in (*LOC_ENTRIES, *DRAGON_LOC_ENTRIES, *KOBOLD_LOC_ENTRIES):
         e_id = escape(loc_id)
-        e_txt = escape(text)
-        rows.extend([
-            f'\t\t<Property name="Table" value="TkLocalisationEntry" _id="{e_id}">',
-            f'\t\t\t<Property name="Id" value="{e_id}" />',
-            f'\t\t\t<Property name="English" value="{e_txt}" />',
-            f'\t\t\t<Property name="USEnglish" value="{e_txt}" />',
-            '\t\t</Property>',
-        ])
+        columns = localised(loc_id, text)
+        rows.append(f'\t\t<Property name="Table" value="TkLocalisationEntry" _id="{e_id}">')
+        rows.append(f'\t\t\t<Property name="Id" value="{e_id}" />')
+        for language in GAME_LANGUAGES:
+            rows.append(f'\t\t\t<Property name="{language}" value="{escape(columns[language])}" />')
+        rows.append('\t\t</Property>')
     rows.extend(['\t</Property>', '</Data>'])
     return "\n".join(rows) + "\n"
 
@@ -269,6 +380,7 @@ def _puzzle_option_xml(
     next_interaction: str,
     keep_open: bool,
     mark_complete: bool,
+    back_out: bool = False,
 ) -> str:
     if rewards:
         rew_xml = "\t\t\t\t\t\t\t\t<Property name=\"Rewards\">\n" + "\n".join(
@@ -302,7 +414,7 @@ def _puzzle_option_xml(
 \t\t\t\t\t\t\t\t<Property name="TruncateCost" value="false" />
 \t\t\t\t\t\t\t\t<Property name="MarkInteractionComplete" value="{"true" if mark_complete else "false"}" />
 \t\t\t\t\t\t\t\t<Property name="NextInteraction" value="{next_interaction}" />
-\t\t\t\t\t\t\t\t<Property name="SelectedOnBackOut" value="false" />
+\t\t\t\t\t\t\t\t<Property name="SelectedOnBackOut" value="{"true" if back_out else "false"}" />
 \t\t\t\t\t\t\t</Property>'''
 
 
@@ -347,6 +459,7 @@ def _mission_xml(
     rewards_xml: str,
     inner_stages_xml: str,
     restart_on_completion: bool = False,
+    extra: str = "",
 ) -> str:
     return f'''\t\t<Property name="Missions" value="GcGenericMissionSequence" _id="{mission_id}">
 \t\t\t<Property name="MissionID" value="{mission_id}" />
@@ -371,7 +484,7 @@ def _mission_xml(
 \t\t\t<Property name="AutoStart" value="{autostart}" />
 \t\t\t<Property name="RestartOnCompletion" value="{"true" if restart_on_completion else "false"}" />
 \t\t\t<Property name="CancelSetsComplete" value="false" />
-{dialog_xml}
+{extra}{dialog_xml}
 {scan_events_xml}
 {rewards_xml}
 \t\t\t<Property name="StartConditionTest" value="GcMissionConditionTest">
@@ -396,8 +509,8 @@ def _mission_xml(
 
 
 
-def _contact_mission(mission_id: str, prefix: str, rewards_xml: str) -> str:
-    """One holo contact. The player opens the hail from the log. It does not pop by itself."""
+def _contact_mission(mission_id: str, prefix: str, rewards_xml: str, encounter_id: str | None = None) -> str:
+    """One holo contact. Pin it and the speaker's animal stays for the whole hail."""
     leave = _puzzle_option_xml(0, "ALL_REQUEST_LEAVE", "", [], "", False, True)
     dialog_id = prefix + "_DLG"
     dialog = "\n".join([
@@ -407,31 +520,40 @@ def _contact_mission(mission_id: str, prefix: str, rewards_xml: str) -> str:
         '\t\t\t\t</Property>',
         '\t\t\t</Property>',
     ])
-    stages = _stage_wrap(
-        0,
-        "GcMissionSequenceCommunicator",
-        '\t\t\t\t\t\t\t<Property name="Message" value="' + prefix + '_MSG" />\n'
-        '\t\t\t\t\t\t\t<Property name="VRMessage" value="' + prefix + '_MSG" />\n'
-        '\t\t\t\t\t\t\t<Property name="OptionalWaitMessage" value="" />\n'
-        '\t\t\t\t\t\t\t<Property name="OSDMessage" value="NH_ACT1_OSD_COMMS" />\n'
-        '\t\t\t\t\t\t\t<Property name="Comms" value="GcPlayerCommunicatorMessage">\n'
-        '\t\t\t\t\t\t\t\t<Property name="Dialog" value="' + dialog_id + '" />\n'
-        '\t\t\t\t\t\t\t\t<Property name="ShowHologram" value="true" />\n'
-        '\t\t\t\t\t\t\t\t<Property name="CommunicatorType" value="HoloNoone" />\n'
-        '\t\t\t\t\t\t\t\t<Property name="RaceOverride" value="GcAlienRace">\n'
-        '\t\t\t\t\t\t\t\t\t<Property name="AlienRace" value="None" />\n'
-        '\t\t\t\t\t\t\t\t</Property>\n'
-        '\t\t\t\t\t\t\t\t<Property name="ShipHUDOverride" value="HUD_INC_MYSTERY" />\n'
-        '\t\t\t\t\t\t\t\t<Property name="HailAudioOverride" value="GcAudioWwiseEvents">\n'
-        '\t\t\t\t\t\t\t\t\t<Property name="AkEvent" value="INVALID_EVENT" />\n'
-        '\t\t\t\t\t\t\t\t</Property>\n'
-        '\t\t\t\t\t\t\t</Property>\n'
-        '\t\t\t\t\t\t\t<Property name="AutoOpen" value="false" />\n'
-        '\t\t\t\t\t\t\t<Property name="UsePulseEncounterObjectAsAttachment" value="false" />\n'
-        '\t\t\t\t\t\t\t<Property name="MinTimeInSpaceBeforeCall" value="0.000000" />\n'
-        '\t\t\t\t\t\t\t<Property name="FormatDialogIDWithSeasonData" value="" />\n'
-        '\t\t\t\t\t\t\t<Property name="DebugText" value="' + prefix + '" />',
-    )
+    if encounter_id:
+        stages = "\n".join([
+            _wait_until_current(0, prefix + "_MSG"),
+            _presence_stage(1, encounter_id),
+            _hail_stage(2, prefix + "_MSG", dialog_id, True, prefix, True),
+            _clear_presence_stage(3),
+        ])
+        rewards_xml = _clear_presence_rewards()
+    else:
+        stages = _stage_wrap(
+            0,
+            "GcMissionSequenceCommunicator",
+            '\t\t\t\t\t\t\t<Property name="Message" value="' + prefix + '_MSG" />\n'
+            '\t\t\t\t\t\t\t<Property name="VRMessage" value="' + prefix + '_MSG" />\n'
+            '\t\t\t\t\t\t\t<Property name="OptionalWaitMessage" value="" />\n'
+            '\t\t\t\t\t\t\t<Property name="OSDMessage" value="NH_ACT1_OSD_COMMS" />\n'
+            '\t\t\t\t\t\t\t<Property name="Comms" value="GcPlayerCommunicatorMessage">\n'
+            '\t\t\t\t\t\t\t\t<Property name="Dialog" value="' + dialog_id + '" />\n'
+            '\t\t\t\t\t\t\t\t<Property name="ShowHologram" value="true" />\n'
+            '\t\t\t\t\t\t\t\t<Property name="CommunicatorType" value="HoloNoone" />\n'
+            '\t\t\t\t\t\t\t\t<Property name="RaceOverride" value="GcAlienRace">\n'
+            '\t\t\t\t\t\t\t\t\t<Property name="AlienRace" value="None" />\n'
+            '\t\t\t\t\t\t\t\t</Property>\n'
+            '\t\t\t\t\t\t\t\t<Property name="ShipHUDOverride" value="HUD_INC_MYSTERY" />\n'
+            '\t\t\t\t\t\t\t\t<Property name="HailAudioOverride" value="GcAudioWwiseEvents">\n'
+            '\t\t\t\t\t\t\t\t\t<Property name="AkEvent" value="INVALID_EVENT" />\n'
+            '\t\t\t\t\t\t\t\t</Property>\n'
+            '\t\t\t\t\t\t\t</Property>\n'
+            '\t\t\t\t\t\t\t<Property name="AutoOpen" value="false" />\n'
+            '\t\t\t\t\t\t\t<Property name="UsePulseEncounterObjectAsAttachment" value="false" />\n'
+            '\t\t\t\t\t\t\t<Property name="MinTimeInSpaceBeforeCall" value="0.000000" />\n'
+            '\t\t\t\t\t\t\t<Property name="FormatDialogIDWithSeasonData" value="" />\n'
+            '\t\t\t\t\t\t\t<Property name="DebugText" value="' + prefix + '" />',
+        )
     return _mission_xml(
         mission_id,
         prefix + "_TITLE_%d",
@@ -445,17 +567,15 @@ def _contact_mission(mission_id: str, prefix: str, rewards_xml: str) -> str:
         stages,
     )
 
-
-
 def _xml(tabs: int, body: str) -> str:
     return ("\t" * tabs) + body
 
 
-def _pirate_stage(idx: int, squads: int) -> str:
+def _pirate_stage(idx: int, squads: int, attack: str) -> str:
     props = "\n".join([
         _xml(7, '<Property name="PirateSpawnType" value="ProbeSuccess" />'),
         _xml(7, f'<Property name="NumSquads" value="{squads}" />'),
-        _xml(7, '<Property name="AttackDefinition" value="PIRATE" />'),
+        _xml(7, f'<Property name="AttackDefinition" value="{attack}" />'),
         _xml(7, '<Property name="RewardMessageOverride" value="" />'),
         _xml(7, '<Property name="Silent" value="true" />'),
         _xml(7, '<Property name="DistanceOverride" value="-1800.000000" />'),
@@ -501,8 +621,10 @@ def _destroy_wave_stage(idx: int, message: str) -> str:
     return _stage_wrap(idx, "GcMissionSequenceWaitForConditions", props)
 
 
-def _hail_stage(idx: int, message: str, dialog_id: str, auto_open: bool, debug: str) -> str:
+def _hail_stage(idx: int, message: str, dialog_id: str, auto_open: bool, debug: str, attach_creature: bool = False) -> str:
     auto = "true" if auto_open else "false"
+    hologram = "false" if attach_creature else "true"
+    attached = "true" if attach_creature else "false"
     props = "\n".join([
         _xml(7, f'<Property name="Message" value="{message}" />'),
         _xml(7, f'<Property name="VRMessage" value="{message}" />'),
@@ -510,7 +632,7 @@ def _hail_stage(idx: int, message: str, dialog_id: str, auto_open: bool, debug: 
         _xml(7, '<Property name="OSDMessage" value="NH_ACT1_OSD_COMMS" />'),
         _xml(7, '<Property name="Comms" value="GcPlayerCommunicatorMessage">'),
         _xml(8, f'<Property name="Dialog" value="{dialog_id}" />'),
-        _xml(8, '<Property name="ShowHologram" value="true" />'),
+        _xml(8, f'<Property name="ShowHologram" value="{hologram}" />'),
         _xml(8, '<Property name="CommunicatorType" value="HoloNoone" />'),
         _xml(8, '<Property name="RaceOverride" value="GcAlienRace">'),
         _xml(9, '<Property name="AlienRace" value="None" />'),
@@ -521,12 +643,174 @@ def _hail_stage(idx: int, message: str, dialog_id: str, auto_open: bool, debug: 
         _xml(8, "</Property>"),
         _xml(7, "</Property>"),
         _xml(7, f'<Property name="AutoOpen" value="{auto}" />'),
-        _xml(7, '<Property name="UsePulseEncounterObjectAsAttachment" value="false" />'),
+        _xml(7, f'<Property name="UsePulseEncounterObjectAsAttachment" value="{attached}" />'),
         _xml(7, '<Property name="MinTimeInSpaceBeforeCall" value="0.000000" />'),
         _xml(7, '<Property name="FormatDialogIDWithSeasonData" value="" />'),
         _xml(7, f'<Property name="DebugText" value="{debug}" />'),
     ])
     return _stage_wrap(idx, "GcMissionSequenceCommunicator", props)
+
+
+def _wait_until_current(idx: int, message: str) -> str:
+    """Do not summon anyone until the player has this mission pinned."""
+    props = "\n".join([
+        _xml(7, f'<Property name="Message" value="{message}" />'),
+        _xml(7, '<Property name="ConditionTest" value="GcMissionConditionTest">'),
+        _xml(8, '<Property name="ConditionTest" value="AllTrue" />'),
+        _xml(7, "</Property>"),
+        _xml(7, '<Property name="Conditions">'),
+        _xml(8, '<Property name="Conditions" value="GcMissionConditionIsCurrentMission" _index="0">'),
+        _xml(9, '<Property name="GcMissionConditionIsCurrentMission" />'),
+        _xml(8, "</Property>"),
+        _xml(7, "</Property>"),
+    ])
+    return _stage_wrap(idx, "GcMissionSequenceWaitForConditions", props)
+
+
+def _presence_stage(idx: int, encounter_id: str) -> str:
+    """Bring the speaker's animal in before the hail opens, and leave it there."""
+    props = "\n".join([
+        _xml(7, '<Property name="Message" value="" />'),
+        _xml(7, '<Property name="MessageNoShip" value="" />'),
+        _xml(7, '<Property name="MessageNotPulsing" value="" />'),
+        _xml(7, '<Property name="MessageSignalBlocked" value="" />'),
+        _xml(7, '<Property name="MessageEncounterReady" value="" />'),
+        _xml(7, '<Property name="ShipHUDOverrideWhenReady" value="" />'),
+        _xml(7, '<Property name="MinTimeInPulse" value="0.000000" />'),
+        _xml(7, f'<Property name="PulseEncounterID" value="{encounter_id}" />'),
+        _xml(7, '<Property name="TakeEncounterIDFromSeasonData" value="false" />'),
+        _xml(7, '<Property name="AllowAnyEncounter" value="false" />'),
+        _xml(7, '<Property name="Silent" value="true" />'),
+        _xml(7, '<Property name="AllowOutsideShipInSpace" value="false" />'),
+        _xml(7, '<Property name="AllowAnywhere" value="true" />'),
+        _xml(7, '<Property name="EnsureClearOfSolarSystemObjects" value="false" />'),
+        _xml(7, '<Property name="ExtraEncounterIDs" />'),
+        _xml(7, f'<Property name="DebugText" value="{encounter_id}" />'),
+    ])
+    return _stage_wrap(idx, "GcMissionSequenceCreateSpecificPulseEncounter", props)
+
+
+def _clear_presence_stage(idx: int) -> str:
+    props = "\n".join([
+        _xml(7, '<Property name="Message" value="" />'),
+        _xml(7, '<Property name="Reward" value="R_NH_VISCLR" />'),
+        _xml(7, '<Property name="DoMissionBoardOverride" value="false" />'),
+        _xml(7, '<Property name="Silent" value="true" />'),
+        _xml(7, '<Property name="RewardInventoryOverride" value="None" />'),
+        _xml(7, '<Property name="DebugText" value="Clear hail animals" />'),
+    ])
+    return _stage_wrap(idx, "GcMissionSequenceReward", props)
+
+
+def _reward_entry(reward_id: str, items_xml: str) -> str:
+    return "\n".join([
+        _xml(4, f'<Property name="Rewards" value="GcGenericRewardTableEntry" _id="{reward_id}">'),
+        _xml(5, f'<Property name="Id" value="{reward_id}" />'),
+        _xml(5, '<Property name="List" value="GcRewardTableItemList">'),
+        _xml(6, '<Property name="RewardChoice" value="GiveAll" />'),
+        _xml(6, '<Property name="OverrideZeroSeed" value="false" />'),
+        _xml(6, '<Property name="UseInventoryChoiceOverride" value="false" />'),
+        _xml(6, '<Property name="IncrementStat" value="" />'),
+        _xml(6, '<Property name="List">'),
+        items_xml,
+        _xml(6, "</Property>"),
+        _xml(5, "</Property>"),
+        _xml(4, "</Property>"),
+    ])
+
+
+def _rewards_block(*entries: str) -> str:
+    return "\n".join([_xml(3, '<Property name="Rewards">'), *entries, _xml(3, "</Property>")])
+
+
+def _pulse_clear_entry() -> str:
+    item = "\n".join([
+        _xml(7, '<Property name="List" value="GcRewardTableItem" _index="0">'),
+        _xml(8, '<Property name="PercentageChance" value="100.000000" />'),
+        _xml(8, '<Property name="LabelID" value="" />'),
+        _xml(8, '<Property name="Reward" value="GcRewardCleanUpPulseEncounter">'),
+        _xml(9, '<Property name="GcRewardCleanUpPulseEncounter" />'),
+        _xml(8, "</Property>"),
+        _xml(7, "</Property>"),
+    ])
+    return _reward_entry("R_NH_VISCLR", item)
+
+
+def _clear_presence_rewards() -> str:
+    return _rewards_block(_pulse_clear_entry())
+
+
+_DROPPED_MISSIONS = (
+    "NH_SITES",
+    "NH_ORBIT",
+    "NH_LEDGER",
+    "NH_VIGIL",
+    "NH_MONO",
+    "NH_SCOUT",
+    "NH_TOWN",
+    "NH_SABLE",
+)
+
+
+def _complete_mission_item(index: int, mission_id: str) -> str:
+    return "\n".join([
+        _xml(7, f'<Property name="List" value="GcRewardTableItem" _index="{index}">'),
+        _xml(8, '<Property name="PercentageChance" value="100.000000" />'),
+        _xml(8, '<Property name="LabelID" value="" />'),
+        _xml(8, '<Property name="Reward" value="GcRewardCompleteMission">'),
+        _xml(9, '<Property name="GcRewardCompleteMission">'),
+        _xml(10, f'<Property name="Mission" value="{mission_id}" />'),
+        _xml(9, "</Property>"),
+        _xml(8, "</Property>"),
+        _xml(7, "</Property>"),
+    ])
+
+
+def _quiet_reward_entry() -> str:
+    items = "\n".join(
+        _complete_mission_item(index, mission_id)
+        for index, mission_id in enumerate(_DROPPED_MISSIONS)
+    )
+    return _reward_entry("R_NH_QUIET", items)
+
+
+def _start_mission_item(index: int, mission_id: str, restart: bool) -> str:
+    flag = "true" if restart else "false"
+    return "\n".join([
+        _xml(7, f'<Property name="List" value="GcRewardTableItem" _index="{index}">'),
+        _xml(8, '<Property name="PercentageChance" value="100.000000" />'),
+        _xml(8, '<Property name="LabelID" value="" />'),
+        _xml(8, '<Property name="Reward" value="GcRewardMission">'),
+        _xml(9, '<Property name="GcRewardMission">'),
+        _xml(10, f'<Property name="Mission" value="{mission_id}" />'),
+        _xml(10, '<Property name="SetAsSelected" value="false" />'),
+        _xml(10, f'<Property name="Restart" value="{flag}" />'),
+        _xml(10, '<Property name="FailRewardIfMissionActive" value="false" />'),
+        _xml(10, '<Property name="AlreadyActiveFailureMessage" value="" />'),
+        _xml(9, "</Property>"),
+        _xml(8, "</Property>"),
+        _xml(7, "</Property>"),
+    ])
+
+
+def _start_scan_stage(idx: int, event: str) -> str:
+    return _stage_wrap(idx, "GcMissionSequenceStartScanEvent", "\n".join([
+        _xml(7, '<Property name="Table" value="GcScanEventTableType"><Property name="ScanTable" value="Tutorial" /></Property>'),
+        _xml(7, f'<Property name="Event" value="{event}" />'),
+        _xml(7, '<Property name="Time" value="1.000000" />'),
+    ]))
+
+
+def _goto_stage(idx: int, event: str, message: str, distance: str, inside: bool = False) -> str:
+    lines = [
+        _xml(7, f'<Property name="Message" value="{message}" />'),
+        _xml(7, f'<Property name="Event" value="{event}" />'),
+        _xml(7, f'<Property name="Distance" value="{distance}" />'),
+        _xml(7, '<Property name="EndEventWhenReached" value="true" />'),
+    ]
+    if inside:
+        lines.append(_xml(7, '<Property name="RequireInsideToEnd" value="true" />'))
+    return _stage_wrap(idx, "GcMissionSequenceGetToScanEvent", "\n".join(lines))
 
 
 def _warp_stage(idx: int, message: str) -> str:
@@ -535,6 +819,19 @@ def _warp_stage(idx: int, message: str) -> str:
         _xml(7, '<Property name="Amount" value="1" />'),
     ])
     return _stage_wrap(idx, "GcMissionSequenceWaitForWarps", props)
+
+
+def _rearm_stage(idx: int, mission_id: str, debug: str) -> str:
+    """Start a mission again without pinning it or opening a call."""
+    props = "\n".join([
+        _xml(7, '<Property name="Message" value="" />'),
+        _xml(7, f'<Property name="DebugText" value="{debug}" />'),
+        _xml(7, f'<Property name="MissionID" value="{mission_id}" />'),
+        _xml(7, '<Property name="MakeCurrent" value="false" />'),
+        _xml(7, '<Property name="Restart" value="true" />'),
+        _xml(7, '<Property name="Forced" value="false" />'),
+    ])
+    return _stage_wrap(idx, "GcMissionSequenceStartMission", props)
 
 
 def _chain_stage(idx: int, mission_id: str, debug: str) -> str:
@@ -590,11 +887,11 @@ def _pursuit_mission() -> str:
     stages = "\n".join([
         _wait_stage(0, "45.000000", "NH_PURSUE_MSG_1"),
         _hail_stage(1, "NH_BORROW_MSG", "NH_BORROW_DLG", True, "Borrowed quiet"),
-        _pirate_stage(2, 1),
+        _pirate_stage(2, 1, "NH_RECON"),
         _wait_stage(3, "120.000000", "NH_PURSUE_MSG_2"),
-        _pirate_stage(4, 1),
+        _pirate_stage(4, 1, "NH_RECON"),
         _wait_stage(5, "180.000000", "NH_PURSUE_MSG_3"),
-        _pirate_stage(6, 1),
+        _pirate_stage(6, 1, "NH_RECON"),
     ])
     return _mission_xml(
         "NH_PURSUE",
@@ -628,16 +925,16 @@ def _swarm_mission() -> str:
     ])
     stages = "\n".join([
         _hail_stage(0, "NH_SUBJ_MSG", "NH_SUBJ_DLG", True, "Subjugator"),
-        _pirate_stage(1, 2),
+        _pirate_stage(1, 2, "NH_FLANK"),
         _destroy_wave_stage(2, "NH_SWARM_MSG_T2"),
         _hail_stage(3, "NH_LAT2_MSG", "NH_LAT2_DLG", True, "Refile"),
-        _pirate_stage(4, 3),
+        _pirate_stage(4, 3, "NH_GUN"),
         _destroy_wave_stage(5, "NH_SWARM_MSG_T3"),
         _hail_stage(6, "NH_LAT3_MSG", "NH_LAT3_DLG", True, "Refile"),
-        _pirate_stage(7, 3),
+        _pirate_stage(7, 3, "NH_HARV"),
         _destroy_wave_stage(8, "NH_SWARM_MSG_T4"),
         _hail_stage(9, "NH_LAT4_MSG", "NH_LAT4_DLG", True, "Refile"),
-        _pirate_stage(10, 4),
+        _pirate_stage(10, 4, "NH_SWARM"),
         _destroy_wave_stage(11, "NH_SWARM_MSG_T5"),
         _chain_stage(12, "NH_FINALE", "Sanctuary gate"),
     ])
@@ -677,21 +974,24 @@ def _evac_mission() -> str:
         _xml(3, "</Property>"),
     ])
     stages = "\n".join([
-        _hail_stage(0, "NH_EVAC_MSG", "NH_EVAC_DLG", True, "Crew muster"),
-        _stage_wrap(1, "GcMissionSequenceStartScanEvent", "\n".join([
+        _wait_until_current(0, "NH_EVAC_MSG"),
+        _presence_stage(1, ENCOUNTER_CREW),
+        _hail_stage(2, "NH_EVAC_MSG", "NH_EVAC_DLG", True, "Crew muster", True),
+        _clear_presence_stage(3),
+        _stage_wrap(4, "GcMissionSequenceStartScanEvent", "\n".join([
             _xml(7, '<Property name="Table" value="GcScanEventTableType"><Property name="ScanTable" value="Tutorial" /></Property>'),
             _xml(7, '<Property name="Event" value="SE_NH_MUSTER" />'),
             _xml(7, '<Property name="Time" value="1.000000" />'),
         ])),
-        _stage_wrap(2, "GcMissionSequenceGetToScanEvent", "\n".join([
+        _stage_wrap(5, "GcMissionSequenceGetToScanEvent", "\n".join([
             _xml(7, '<Property name="Message" value="NH_EVAC_MSG_BUOY" />'),
             _xml(7, '<Property name="Event" value="SE_NH_MUSTER" />'),
             _xml(7, '<Property name="Distance" value="40.000000" />'),
             _xml(7, '<Property name="EndEventWhenReached" value="true" />'),
         ])),
-        _pirate_stage(3, 1),
-        _warp_stage(4, "NH_EVAC_MSG_WARP"),
-        _chain_stage(5, "NH_FINALE", "Quiet star gate"),
+        _pirate_stage(6, 1, "NH_RECON"),
+        _warp_stage(7, "NH_EVAC_MSG_WARP"),
+        _chain_stage(8, "NH_FINALE", "Quiet star gate"),
     ])
     return _mission_xml(
         "NH_EVAC",
@@ -702,9 +1002,609 @@ def _evac_mission() -> str:
         "None",
         dialog,
         scans,
+        _clear_presence_rewards(),
+        stages,
+    )
+
+
+def _pet_reward_item(index: int, name: str, species: str, creature: str, biome: str, scale: str, species_seed: int, genus_seed: int) -> str:
+    """One companion egg. The name is the person. The creature type is their species."""
+    egg = "\n".join([
+        _xml(8, '<Property name="Reward" value="GcRewardSpecificPetEgg">'),
+        _xml(9, '<Property name="GcRewardSpecificPetEgg">'),
+        _xml(10, '<Property name="ImmediatelyHatchable" value="true" />'),
+        _xml(10, '<Property name="EggData">'),
+        _xml(11, f'<Property name="Scale" value="{scale}" />'),
+        _xml(11, '<Property name="CreatureID" value="" />'),
+        _xml(11, f'<Property name="SpeciesSeed" value="{species_seed}" />'),
+        _xml(11, f'<Property name="GenusSeed" value="{genus_seed}" />'),
+        _xml(11, f'<Property name="CreatureSeed" value="{species_seed + 2}" />'),
+        _xml(11, f'<Property name="CreatureSecondarySeed" value="{species_seed + 3}" />'),
+        _xml(11, f'<Property name="ColourBaseSeed" value="{species_seed + 4}" />'),
+        _xml(11, f'<Property name="BoneScaleSeed" value="{species_seed + 5}" />'),
+        _xml(11, f'<Property name="CustomSpeciesName" value="{species}" />'),
+        _xml(11, '<Property name="AllowUnmodifiedReroll" value="false" />'),
+        _xml(11, '<Property name="Predator" value="false" />'),
+        _xml(11, '<Property name="HasFur" value="false" />'),
+        _xml(11, '<Property name="Biome">'),
+        _xml(12, f'<Property name="Biome" value="{biome}" />'),
+        _xml(11, "</Property>"),
+        _xml(11, '<Property name="CreatureType">'),
+        _xml(12, f'<Property name="CreatureType" value="{creature}" />'),
+        _xml(11, "</Property>"),
+        _xml(11, f'<Property name="CustomName" value="{name}" />'),
+        _xml(11, '<Property name="Trust" value="1.000000" />'),
+        _xml(11, '<Property name="EggModified" value="true" />'),
+        _xml(11, '<Property name="HasBeenSummoned" value="false" />'),
+        _xml(10, "</Property>"),
+        _xml(10, '<Property name="ForceSpecialMessage" value="false" />'),
+        _xml(10, '<Property name="SpecialMessageProdID" value="" />'),
+        _xml(9, "</Property>"),
+        _xml(8, "</Property>"),
+    ])
+    return "\n".join([
+        _xml(7, f'<Property name="List" value="GcRewardTableItem" _index="{index}">'),
+        _xml(8, '<Property name="PercentageChance" value="100.000000" />'),
+        _xml(8, '<Property name="LabelID" value="" />'),
+        egg,
+        _xml(7, "</Property>"),
+    ])
+
+
+def _find_rewards() -> str:
+    """Sending the player out restarts a finished hail so they can ask again."""
+    items = [
+        _start_mission_item(0, "NH_NPC_IRIS", True),
+        _start_mission_item(1, "NH_NPC_KEEL", True),
+        _start_mission_item(2, "NH_NPC_VESS", True),
+    ]
+    items.extend(
+        _complete_mission_item(index + 3, mission_id)
+        for index, mission_id in enumerate(_DROPPED_MISSIONS)
+    )
+    return _rewards_block(_reward_entry("R_NH_FIND", "\n".join(items)))
+
+
+def _crew_mission() -> str:
+    """You start alone. This hail sends you to find the three. It does not give them to you."""
+    give = _puzzle_option_xml(0, "NH_CREW_OPT", "", ["R_NH_FIND"], "NH_CREW_HOW", False, False)
+    done = _puzzle_option_xml(0, "NH_CREW_HOW_OPT", "", [], "", False, True)
+    dialog = "\n".join([
+        _xml(3, '<Property name="Dialog" value="GcAlienPuzzleTable">'),
+        _xml(4, '<Property name="Table">'),
+        _puzzle_entry_xml("NH_CREW_DLG", "NH_CREW_TITLE", "NH_CREW_TEXT", give, 0),
+        _puzzle_entry_xml("NH_CREW_HOW", "NH_CREW_HOW_TITLE", "NH_CREW_HOW_TEXT", done, 1),
+        _xml(4, "</Property>"),
+        _xml(3, "</Property>"),
+    ])
+    stages = _hail_stage(0, "NH_CREW_MSG", "NH_CREW_DLG", False, "Find the crew")
+    return _mission_xml(
+        "NH_CREW",
+        "NH_CREW_TITLE_%d",
+        "NH_CREW_SUB_%d",
+        "NH_CREW_DESC_%d",
+        "NH_CREW_OBJ",
+        "AllModes",
+        dialog,
+        _xml(3, '<Property name="ScanEvents" />'),
+        _find_rewards(),
+        stages,
+    )
+
+
+def _recruit_mission(
+    mission_id: str,
+    prefix: str,
+    encounter_id: str,
+    scan_name: str,
+    building: str,
+    distance: str,
+    reward_id: str,
+    egg: tuple[str, str, str, str, str, int, int],
+    inside: bool = False,
+) -> str:
+    """Go to where they stayed, ask them to join, and keep their animal up for the whole hail."""
+    name, species, creature, biome, scale, species_seed, genus_seed = egg
+    ask = _puzzle_option_xml(0, prefix + "_OPT", "", [reward_id], prefix + "_JOIN", False, False)
+    joined = _puzzle_option_xml(0, prefix + "_JOIN_OPT", "", [], "", False, True)
+    dialog = "\n".join([
+        _xml(3, '<Property name="Dialog" value="GcAlienPuzzleTable">'),
+        _xml(4, '<Property name="Table">'),
+        _puzzle_entry_xml(prefix + "_DLG", prefix + "_TITLE", prefix + "_TEXT", ask, 0),
+        _puzzle_entry_xml(prefix + "_JOIN", prefix + "_JOIN_TITLE", prefix + "_JOIN_TEXT", joined, 1),
+        _xml(4, "</Property>"),
+        _xml(3, "</Property>"),
+    ])
+    scans = "\n".join([
+        _xml(3, '<Property name="ScanEvents">'),
+        _scan_event_xml(0, scan_name, "FindBuildingClass", building, "Proximity"),
+        _xml(3, "</Property>"),
+    ])
+    stages = "\n".join([
+        _start_scan_stage(0, scan_name),
+        _goto_stage(1, scan_name, prefix + "_MSG", distance, inside),
+        _presence_stage(2, encounter_id),
+        _hail_stage(3, prefix + "_MSG", prefix + "_DLG", True, prefix, True),
+        _clear_presence_stage(4),
+    ])
+    rewards = _rewards_block(
+        _pulse_clear_entry(),
+        _reward_entry(reward_id, _pet_reward_item(0, name, species, creature, biome, scale, species_seed, genus_seed)),
+    )
+    return _mission_xml(
+        mission_id,
+        prefix + "_TITLE_%d",
+        prefix + "_SUB_%d",
+        prefix + "_DESC_%d",
+        prefix + "_OBJ",
+        "None",
+        dialog,
+        scans,
+        rewards,
+        stages,
+    )
+
+
+def _sable_mission() -> str:
+    """Sable is not crew. She does not add extra jobs to the log."""
+    stay = _puzzle_option_xml(0, "NH_SABLE_CLOSE", "", [], "", False, True)
+    dialog = "\n".join([
+        _xml(3, '<Property name="Dialog" value="GcAlienPuzzleTable">'),
+        _xml(4, '<Property name="Table">'),
+        _puzzle_entry_xml("NH_SABLE_DLG", "NH_SABLE_TITLE", "NH_SABLE_TEXT", stay, 0),
+        _xml(4, "</Property>"),
+        _xml(3, "</Property>"),
+    ])
+    stages = _hail_stage(0, "NH_SABLE_MSG", "NH_SABLE_DLG", False, "Sable")
+    return _mission_xml(
+        "NH_SABLE",
+        "NH_SABLE_TITLE_%d",
+        "NH_SABLE_SUB_%d",
+        "NH_SABLE_DESC_%d",
+        "NH_SABLE_OBJ",
+        "None",
+        dialog,
+        _xml(3, '<Property name="ScanEvents" />'),
         _xml(3, '<Property name="Rewards" />'),
         stages,
     )
+
+
+def _town_mission() -> str:
+    """A settlement square with animals in it for the visit, then the corner goes quiet."""
+    leave = _puzzle_option_xml(0, "NH_TOWN_OPT", "", [], "", False, True)
+    dialog = "\n".join([
+        _xml(3, '<Property name="Dialog" value="GcAlienPuzzleTable">'),
+        _xml(4, '<Property name="Table">'),
+        _puzzle_entry_xml("NH_TOWN_DLG", "NH_TOWN_TITLE", "NH_TOWN_TEXT", leave, 0),
+        _xml(4, "</Property>"),
+        _xml(3, "</Property>"),
+    ])
+    scans = "\n".join([
+        _xml(3, '<Property name="ScanEvents">'),
+        _scan_event_xml(0, "SE_NH_TOWN", "FindBuildingClass", "Settlement_Hub", "Proximity"),
+        _xml(3, "</Property>"),
+    ])
+    stages = "\n".join([
+        _start_scan_stage(0, "SE_NH_TOWN"),
+        _goto_stage(1, "SE_NH_TOWN", "NH_TOWN_MSG", "50.000000"),
+        _presence_stage(2, ENCOUNTER_TOWN),
+        _hail_stage(3, "NH_TOWN_MSG", "NH_TOWN_DLG", True, "Settlement", True),
+        _wait_stage(4, "180.000000", "NH_TOWN_STAY"),
+        _clear_presence_stage(5),
+    ])
+    return _mission_xml(
+        "NH_TOWN",
+        "NH_TOWN_TITLE_%d",
+        "NH_TOWN_SUB_%d",
+        "NH_TOWN_DESC_%d",
+        "NH_TOWN_OBJ",
+        "None",
+        dialog,
+        scans,
+        _clear_presence_rewards(),
+        stages,
+    )
+
+
+def _ledger_mission() -> str:
+    """Sable files a stone and a spire. Bearings, not a drawn route."""
+    scans = "\n".join([
+        _xml(3, '<Property name="ScanEvents">'),
+        _scan_event_xml(0, "SE_NH_FILE", "FindBuildingClass", "Plaque", "Proximity"),
+        _scan_event_xml(1, "SE_NH_PAGE", "FindBuildingClass", "Observatory", "Proximity"),
+        _xml(3, "</Property>"),
+    ])
+    stages = "\n".join([
+        _stage_wrap(0, "GcMissionSequenceStartScanEvent", "\n".join([
+            _xml(7, '<Property name="Table" value="GcScanEventTableType"><Property name="ScanTable" value="Tutorial" /></Property>'),
+            _xml(7, '<Property name="Event" value="SE_NH_FILE" />'),
+            _xml(7, '<Property name="Time" value="1.000000" />'),
+        ])),
+        _stage_wrap(1, "GcMissionSequenceGetToScanEvent", "\n".join([
+            _xml(7, '<Property name="Message" value="NH_LEDGER_MSG_STONE" />'),
+            _xml(7, '<Property name="Event" value="SE_NH_FILE" />'),
+            _xml(7, '<Property name="Distance" value="30.000000" />'),
+            _xml(7, '<Property name="EndEventWhenReached" value="true" />'),
+        ])),
+        _stage_wrap(2, "GcMissionSequenceStartScanEvent", "\n".join([
+            _xml(7, '<Property name="Table" value="GcScanEventTableType"><Property name="ScanTable" value="Tutorial" /></Property>'),
+            _xml(7, '<Property name="Event" value="SE_NH_PAGE" />'),
+            _xml(7, '<Property name="Time" value="1.000000" />'),
+        ])),
+        _stage_wrap(3, "GcMissionSequenceGetToScanEvent", "\n".join([
+            _xml(7, '<Property name="Message" value="NH_LEDGER_MSG_SPIRE" />'),
+            _xml(7, '<Property name="Event" value="SE_NH_PAGE" />'),
+            _xml(7, '<Property name="Distance" value="40.000000" />'),
+            _xml(7, '<Property name="EndEventWhenReached" value="true" />'),
+        ])),
+    ])
+    return _mission_xml(
+        "NH_LEDGER",
+        "NH_LEDGER_TITLE_%d",
+        "NH_LEDGER_SUB_%d",
+        "NH_LEDGER_DESC_%d",
+        "NH_LEDGER_OBJ",
+        "None",
+        _xml(3, '<Property name="Dialog" value="GcAlienPuzzleTable">') + "\n"
+        + _xml(4, '<Property name="Table" />') + "\n"
+        + _xml(3, "</Property>"),
+        scans,
+        _xml(3, '<Property name="Rewards" />'),
+        stages,
+    )
+
+
+def _vigil_mission() -> str:
+    """Vess's short quiet inside a shelter."""
+    scans = "\n".join([
+        _xml(3, '<Property name="ScanEvents">'),
+        _scan_event_xml(0, "SE_NH_DOOR", "FindBuildingClass", "Shelter", "Proximity"),
+        _xml(3, "</Property>"),
+    ])
+    stages = "\n".join([
+        _stage_wrap(0, "GcMissionSequenceStartScanEvent", "\n".join([
+            _xml(7, '<Property name="Table" value="GcScanEventTableType"><Property name="ScanTable" value="Tutorial" /></Property>'),
+            _xml(7, '<Property name="Event" value="SE_NH_DOOR" />'),
+            _xml(7, '<Property name="Time" value="1.000000" />'),
+        ])),
+        _stage_wrap(1, "GcMissionSequenceGetToScanEvent", "\n".join([
+            _xml(7, '<Property name="Message" value="NH_VIGIL_MSG_DOOR" />'),
+            _xml(7, '<Property name="Event" value="SE_NH_DOOR" />'),
+            _xml(7, '<Property name="Distance" value="25.000000" />'),
+            _xml(7, '<Property name="EndEventWhenReached" value="true" />'),
+            _xml(7, '<Property name="RequireInsideToEnd" value="true" />'),
+        ])),
+        _wait_stage(2, "25.000000", "NH_VIGIL_MSG_QUIET"),
+    ])
+    return _mission_xml(
+        "NH_VIGIL",
+        "NH_VIGIL_TITLE_%d",
+        "NH_VIGIL_SUB_%d",
+        "NH_VIGIL_DESC_%d",
+        "NH_VIGIL_OBJ",
+        "None",
+        _xml(3, '<Property name="Dialog" value="GcAlienPuzzleTable">') + "\n"
+        + _xml(4, '<Property name="Table" />') + "\n"
+        + _xml(3, "</Property>"),
+        scans,
+        _xml(3, '<Property name="Rewards" />'),
+        stages,
+    )
+
+
+def _monolith_mission() -> str:
+    """Keel wants the monolith seen before the lattice files it."""
+    scans = "\n".join([
+        _xml(3, '<Property name="ScanEvents">'),
+        _scan_event_xml(0, "SE_NH_MONO", "FindBuildingClass", "Monolith", "Proximity"),
+        _xml(3, "</Property>"),
+    ])
+    stages = "\n".join([
+        _stage_wrap(0, "GcMissionSequenceStartScanEvent", "\n".join([
+            _xml(7, '<Property name="Table" value="GcScanEventTableType"><Property name="ScanTable" value="Tutorial" /></Property>'),
+            _xml(7, '<Property name="Event" value="SE_NH_MONO" />'),
+            _xml(7, '<Property name="Time" value="1.000000" />'),
+        ])),
+        _stage_wrap(1, "GcMissionSequenceGetToScanEvent", "\n".join([
+            _xml(7, '<Property name="Message" value="NH_MONO_MSG" />'),
+            _xml(7, '<Property name="Event" value="SE_NH_MONO" />'),
+            _xml(7, '<Property name="Distance" value="40.000000" />'),
+            _xml(7, '<Property name="EndEventWhenReached" value="true" />'),
+        ])),
+    ])
+    return _mission_xml(
+        "NH_MONO",
+        "NH_MONO_TITLE_%d",
+        "NH_MONO_SUB_%d",
+        "NH_MONO_DESC_%d",
+        "NH_MONO_OBJ",
+        "None",
+        _xml(3, '<Property name="Dialog" value="GcAlienPuzzleTable">') + "\n"
+        + _xml(4, '<Property name="Table" />') + "\n"
+        + _xml(3, "</Property>"),
+        scans,
+        _xml(3, '<Property name="Rewards" />'),
+        stages,
+    )
+
+
+def _scout_mission() -> str:
+    """One lattice reader. The player can outlast it."""
+    stages = "\n".join([
+        _pirate_stage(0, 1, "NH_RECON"),
+        _wait_stage(1, "40.000000", "NH_SCOUT_OBJ"),
+    ])
+    return _mission_xml(
+        "NH_SCOUT",
+        "NH_SCOUT_TITLE_%d",
+        "NH_SCOUT_SUB_%d",
+        "NH_SCOUT_DESC_%d",
+        "NH_SCOUT_OBJ",
+        "None",
+        _xml(3, '<Property name="Dialog" value="GcAlienPuzzleTable">') + "\n"
+        + _xml(4, '<Property name="Table" />') + "\n"
+        + _xml(3, "</Property>"),
+        _xml(3, '<Property name="ScanEvents" />'),
+        _xml(3, '<Property name="Rewards" />'),
+        stages,
+    )
+
+
+def _ship_missions() -> tuple[str, str]:
+    """After every warp the ship calls, meaner each time, then stays mean."""
+    hang = _puzzle_option_xml(0, "NH_SHIP_HANG", "", [], "", False, True, True)
+    pages = [
+        _puzzle_entry_xml(f"NH_SHIP_D{n}", "NH_SHIP_WHO", f"NH_SHIP_X{n}", hang, n - 1)
+        for n in range(1, 6)
+    ]
+    dialog = "\n".join([
+        _xml(3, '<Property name="Dialog" value="GcAlienPuzzleTable">'),
+        _xml(4, '<Property name="Table">'),
+        *pages,
+        _xml(4, "</Property>"),
+        _xml(3, "</Property>"),
+    ])
+    late_dialog = "\n".join([
+        _xml(3, '<Property name="Dialog" value="GcAlienPuzzleTable">'),
+        _xml(4, '<Property name="Table">'),
+        _puzzle_entry_xml("NH_SHIP_D5", "NH_SHIP_WHO", "NH_SHIP_X5", hang, 0),
+        _xml(4, "</Property>"),
+        _xml(3, "</Property>"),
+    ])
+    empty_scans = _xml(3, '<Property name="ScanEvents" />')
+    empty_rewards = _xml(3, '<Property name="Rewards" />')
+    stages = []
+    for n in range(1, 6):
+        stages.append(_warp_stage(len(stages), "NH_SHIP_MSG"))
+        stages.append(_hail_stage(len(stages), "NH_SHIP_MSG", f"NH_SHIP_D{n}", True, "Ship"))
+    stages.append(_rearm_stage(len(stages), "NH_SHIP2", "Keep the ship mean"))
+    first = _mission_xml(
+        "NH_SHIP",
+        "NH_SHIP_TITLE_%d",
+        "NH_SHIP_SUB_%d",
+        "NH_SHIP_DESC_%d",
+        "NH_SHIP_OBJ",
+        "AllModes",
+        dialog,
+        empty_scans,
+        empty_rewards,
+        "\n".join(stages),
+    )
+    late = _mission_xml(
+        "NH_SHIP2",
+        "NH_SHIP_TITLE_%d",
+        "NH_SHIP_SUB_%d",
+        "NH_SHIP_DESC_%d",
+        "NH_SHIP_OBJ",
+        "None",
+        late_dialog,
+        empty_scans,
+        empty_rewards,
+        "\n".join([
+            _warp_stage(0, "NH_SHIP_MSG"),
+            _hail_stage(1, "NH_SHIP_MSG", "NH_SHIP_D5", True, "Ship, still"),
+            _rearm_stage(2, "NH_SHIP2", "The ship calls again"),
+        ]),
+    )
+    return first, late
+
+
+_CORVETTE_PARTS = (
+    "Cockpit", "Hab", "Gear", "Gun", "Shield", "Hull", "Access",
+    "Wing", "Engine", "Reactor", "Connector", "Decor", "Interior", "TractorBeam",
+)
+
+
+def _reward_item(index: int, reward_xml: str) -> str:
+    return "\n".join([
+        _xml(7, f'<Property name="List" value="GcRewardTableItem" _index="{index}">'),
+        _xml(8, '<Property name="PercentageChance" value="100.000000" />'),
+        _xml(8, '<Property name="LabelID" value="" />'),
+        reward_xml,
+        _xml(7, "</Property>"),
+    ])
+
+
+def _wrapped_reward(type_name: str, inner: str) -> str:
+    return "\n".join([
+        _xml(8, f'<Property name="Reward" value="{type_name}">'),
+        _xml(9, f'<Property name="{type_name}">'),
+        inner,
+        _xml(9, "</Property>"),
+        _xml(8, "</Property>"),
+    ])
+
+
+def _wyrm_join_entry() -> str:
+    """Install the fuel-free heart and hand over two parts of every corvette kind."""
+    items = [
+        _reward_item(0, _wrapped_reward("GcRewardSpecificTech", "\n".join([
+            _xml(10, f'<Property name="TechId" value="{WYRM_HEART}" />'),
+            _xml(10, '<Property name="AutoPin" value="true" />'),
+            _xml(10, '<Property name="Silent" value="false" />'),
+            _xml(10, '<Property name="HideInSeasonRewards" value="true" />'),
+        ]))),
+        _reward_item(1, _wrapped_reward("GcRewardMultiSpecificTechRecipes", "\n".join([
+            _xml(10, '<Property name="TechIds">'),
+            _xml(11, f'<Property name="TechIds" value="{WYRM_HEART}" _index="0" />'),
+            _xml(10, "</Property>"),
+            _xml(10, f'<Property name="DisplayTechId" value="{WYRM_HEART}" />'),
+            _xml(10, '<Property name="SetName" value="Wyrm heart" />'),
+            _xml(10, '<Property name="Silent" value="true" />'),
+        ]))),
+    ]
+    for offset, category in enumerate(_CORVETTE_PARTS):
+        items.append(_reward_item(2 + offset, _wrapped_reward("GcRewardCorvetteProduct", "\n".join([
+            _xml(10, '<Property name="EligibleCategories" value="GcCorvettePartCategory">'),
+            _xml(11, f'<Property name="CorvettePartCategory" value="{category}" />'),
+            _xml(10, "</Property>"),
+            _xml(10, '<Property name="AmountMin" value="2" />'),
+            _xml(10, '<Property name="AmountMax" value="2" />'),
+            _xml(10, '<Property name="ForceSpecialMessage" value="false" />'),
+        ]))))
+    return _reward_entry(JOIN_REWARD, "\n".join(items))
+
+
+def _merchant_board() -> str:
+    return "\n".join([
+        '\t\t\t<Property name="IsProceduralAllowed" value="true" />',
+        '\t\t\t<Property name="IsRecurring" value="true" />',
+        '\t\t\t<Property name="MissionBoardOptions">',
+        '\t\t\t\t<Property name="Type" value="GcMissionType">',
+        '\t\t\t\t\t<Property name="MissionType" value="LocalPredators" />',
+        '\t\t\t\t</Property>',
+        '\t\t\t\t<Property name="Difficulty" value="GcMissionDifficulty">',
+        '\t\t\t\t\t<Property name="MissionDifficulty" value="Hard" />',
+        '\t\t\t\t</Property>',
+        '\t\t\t\t<Property name="MinRank" value="0" />',
+        '\t\t\t\t<Property name="CloseMissionGiver" value="false" />',
+        '\t\t\t\t<Property name="IsGuildShopMission" value="false" />',
+        '\t\t\t\t<Property name="IsPlanetProcMission" value="true" />',
+        '\t\t\t\t<Property name="IsMultiplayerEventMission" value="false" />',
+        '\t\t\t\t<Property name="RewardPenaltyOnAbandon" value="" />',
+        '\t\t\t\t<Property name="Faction">',
+        '\t\t\t\t\t<Property name="Faction" value="GcMissionFaction" _index="0">',
+        '\t\t\t\t\t\t<Property name="MissionFaction" value="TradeGuild" />',
+        '\t\t\t\t\t</Property>',
+        '\t\t\t\t</Property>',
+        '\t\t\t\t<Property name="Weighting" value="100" />',
+        '\t\t\t</Property>',
+        "",
+    ])
+
+
+def _carcass_stage(idx: int) -> str:
+    props = "\n".join([
+        _xml(7, '<Property name="Message" value="NH_HUNT_MSG" />'),
+        _xml(7, '<Property name="ConditionTest" value="GcMissionConditionTest">'),
+        _xml(8, '<Property name="ConditionTest" value="AllTrue" />'),
+        _xml(7, "</Property>"),
+        _xml(7, '<Property name="Conditions">'),
+        _xml(8, '<Property name="Conditions" value="GcMissionConditionHasProduct" _index="0">'),
+        _xml(9, '<Property name="GcMissionConditionHasProduct">'),
+        _xml(10, '<Property name="Default" value="GcDefaultMissionProductEnum">'),
+        _xml(11, '<Property name="DefaultProductType" value="None" />'),
+        _xml(10, "</Property>"),
+        _xml(10, f'<Property name="Product" value="{DRAGON_BODY}" />'),
+        _xml(10, '<Property name="Amount" value="1" />'),
+        _xml(10, '<Property name="UseDefaultAmount" value="false" />'),
+        _xml(10, '<Property name="MustBeImmediatelyAccessible" value="false" />'),
+        _xml(9, "</Property>"),
+        _xml(8, "</Property>"),
+        _xml(7, "</Property>"),
+    ])
+    return _stage_wrap(idx, "GcMissionSequenceWaitForConditions", props)
+
+
+def _kobold_mastery_stage(idx: int) -> str:
+    """The wyrm considers the traveller only after every kobold word-group is known."""
+    from null_horizon.kobolds import MASTERY, RACE
+    conditions = []
+    for index, category in enumerate(MASTERY):
+        conditions.append("\n".join([
+            _xml(8, f'<Property name="Conditions" value="GcMissionConditionWordCategoryKnown" _index="{index}">'),
+            _xml(9, '<Property name="GcMissionConditionWordCategoryKnown">'),
+            _xml(10, '<Property name="Category" value="GcWordCategoryTableEnum">'),
+            _xml(11, f'<Property name="wordcategorytableEnum" value="{category}" />'),
+            _xml(10, "</Property>"),
+            _xml(10, '<Property name="Race" value="GcAlienRace">'),
+            _xml(11, f'<Property name="AlienRace" value="{RACE}" />'),
+            _xml(10, "</Property>"),
+            _xml(9, "</Property>"),
+            _xml(8, "</Property>"),
+        ]))
+    props = "\n".join([
+        _xml(7, '<Property name="Message" value="NH_WYRM_LEARN" />'),
+        _xml(7, '<Property name="ConditionTest" value="GcMissionConditionTest">'),
+        _xml(8, '<Property name="ConditionTest" value="AllTrue" />'),
+        _xml(7, "</Property>"),
+        _xml(7, '<Property name="Conditions">'),
+        "\n".join(conditions),
+        _xml(7, "</Property>"),
+    ])
+    return _stage_wrap(idx, "GcMissionSequenceWaitForConditions", props)
+
+
+def _dragon_missions() -> tuple[str, str]:
+    """Merchant guild hunt, then one conversation with the void wyrm."""
+    empty_dialog = '\t\t\t<Property name="Dialog" value="GcAlienPuzzleTable">\n\t\t\t\t<Property name="Table" />\n\t\t\t</Property>'
+    empty_rewards = '\t\t\t<Property name="Rewards" />'
+    empty_scans = '\t\t\t<Property name="ScanEvents" />'
+    hunt = _mission_xml(
+        HUNT_MISSION,
+        "NH_HUNT_TITLE_%d",
+        "NH_HUNT_SUB_%d",
+        "NH_HUNT_DESC_%d",
+        "NH_HUNT_OBJ",
+        "None",
+        empty_dialog,
+        empty_scans,
+        empty_rewards,
+        "\n".join([
+            _carcass_stage(0),
+            _stage_wrap(1, "GcMissionSequenceStartMission", "\n".join([
+                _xml(7, '<Property name="Message" value="" />'),
+                _xml(7, '<Property name="DebugText" value="The void wyrm answers" />'),
+                _xml(7, f'<Property name="MissionID" value="{WYRM_MISSION}" />'),
+                _xml(7, '<Property name="MakeCurrent" value="true" />'),
+                _xml(7, '<Property name="Restart" value="false" />'),
+                _xml(7, '<Property name="Forced" value="false" />'),
+            ])),
+        ]),
+        extra=_merchant_board(),
+    )
+    hear = _puzzle_option_xml(0, "NH_WYRM_OPT_HEAR", "", [], "", False, False)
+    stay = _puzzle_option_xml(1, "NH_WYRM_OPT_STAY", "", [], "", False, False, True)
+    consider = _puzzle_option_xml(0, "NH_WYRM_OPT_JOIN", "", [JOIN_REWARD], "", False, True)
+    dialog = "\n".join([
+        '\t\t\t<Property name="Dialog" value="GcAlienPuzzleTable">',
+        '\t\t\t\t<Property name="Table">',
+        _puzzle_entry_xml("NH_WYRM_DLG", "NH_WYRM_HAIL_TITLE", "NH_WYRM_HAIL_TEXT", "\n".join([hear, stay])),
+        _puzzle_entry_xml("NH_WYRM_YES", "NH_WYRM_HAIL_TITLE", "NH_WYRM_CONSIDER", "\n".join([consider, stay]), 1),
+        '\t\t\t\t</Property>',
+        '\t\t\t</Property>',
+    ])
+    wyrm = _mission_xml(
+        WYRM_MISSION,
+        "NH_WYRM_TITLE_%d",
+        "NH_WYRM_SUB_%d",
+        "NH_WYRM_DESC_%d",
+        "NH_WYRM_OBJ",
+        "None",
+        dialog,
+        empty_scans,
+        _rewards_block(_wyrm_join_entry(), _pulse_clear_entry()),
+        "\n".join([
+            _presence_stage(0, WYRM_ENCOUNTER),
+            _hail_stage(1, "NH_WYRM_OBJ", "NH_WYRM_DLG", True, "Void wyrm", True),
+            _kobold_mastery_stage(2),
+            _presence_stage(3, WYRM_ENCOUNTER),
+            _hail_stage(4, "NH_WYRM_LEARN", "NH_WYRM_YES", True, "Void wyrm", True),
+            _clear_presence_stage(5),
+        ]),
+    )
+    return hunt, wyrm
 
 
 def build_modmissiontable_mxml() -> str:
@@ -774,19 +1674,6 @@ def build_modmissiontable_mxml() -> str:
 \t\t\t\t\t\t\t<Property name="LabelID" value="" />
 \t\t\t\t\t\t\t<Property name="Reward" value="GcRewardMission">
 \t\t\t\t\t\t\t\t<Property name="GcRewardMission">
-\t\t\t\t\t\t\t\t\t<Property name="Mission" value="NH_SITES" />
-\t\t\t\t\t\t\t\t\t<Property name="SetAsSelected" value="false" />
-\t\t\t\t\t\t\t\t\t<Property name="Restart" value="false" />
-\t\t\t\t\t\t\t\t\t<Property name="FailRewardIfMissionActive" value="false" />
-\t\t\t\t\t\t\t\t\t<Property name="AlreadyActiveFailureMessage" value="" />
-\t\t\t\t\t\t\t\t</Property>
-\t\t\t\t\t\t\t</Property>
-\t\t\t\t\t\t</Property>
-\t\t\t\t\t\t<Property name="List" value="GcRewardTableItem" _index="4">
-\t\t\t\t\t\t\t<Property name="PercentageChance" value="100.000000" />
-\t\t\t\t\t\t\t<Property name="LabelID" value="" />
-\t\t\t\t\t\t\t<Property name="Reward" value="GcRewardMission">
-\t\t\t\t\t\t\t\t<Property name="GcRewardMission">
 \t\t\t\t\t\t\t\t\t<Property name="Mission" value="NH_PURSUE" />
 \t\t\t\t\t\t\t\t\t<Property name="SetAsSelected" value="false" />
 \t\t\t\t\t\t\t\t\t<Property name="Restart" value="true" />
@@ -795,7 +1682,7 @@ def build_modmissiontable_mxml() -> str:
 \t\t\t\t\t\t\t\t</Property>
 \t\t\t\t\t\t\t</Property>
 \t\t\t\t\t\t</Property>
-\t\t\t\t\t\t<Property name="List" value="GcRewardTableItem" _index="5">
+\t\t\t\t\t\t<Property name="List" value="GcRewardTableItem" _index="4">
 \t\t\t\t\t\t\t<Property name="PercentageChance" value="100.000000" />
 \t\t\t\t\t\t\t<Property name="LabelID" value="" />
 \t\t\t\t\t\t\t<Property name="Reward" value="GcRewardWantedLevel">
@@ -857,19 +1744,6 @@ def build_modmissiontable_mxml() -> str:
 \t\t\t\t\t\t\t\t\t<Property name="Mission" value="NH_SWITCH" />
 \t\t\t\t\t\t\t\t\t<Property name="SetAsSelected" value="false" />
 \t\t\t\t\t\t\t\t\t<Property name="Restart" value="true" />
-\t\t\t\t\t\t\t\t\t<Property name="FailRewardIfMissionActive" value="false" />
-\t\t\t\t\t\t\t\t\t<Property name="AlreadyActiveFailureMessage" value="" />
-\t\t\t\t\t\t\t\t</Property>
-\t\t\t\t\t\t\t</Property>
-\t\t\t\t\t\t</Property>
-\t\t\t\t\t\t<Property name="List" value="GcRewardTableItem" _index="4">
-\t\t\t\t\t\t\t<Property name="PercentageChance" value="100.000000" />
-\t\t\t\t\t\t\t<Property name="LabelID" value="" />
-\t\t\t\t\t\t\t<Property name="Reward" value="GcRewardMission">
-\t\t\t\t\t\t\t\t<Property name="GcRewardMission">
-\t\t\t\t\t\t\t\t\t<Property name="Mission" value="NH_SITES" />
-\t\t\t\t\t\t\t\t\t<Property name="SetAsSelected" value="false" />
-\t\t\t\t\t\t\t\t\t<Property name="Restart" value="false" />
 \t\t\t\t\t\t\t\t\t<Property name="FailRewardIfMissionActive" value="false" />
 \t\t\t\t\t\t\t\t\t<Property name="AlreadyActiveFailureMessage" value="" />
 \t\t\t\t\t\t\t\t</Property>
@@ -954,7 +1828,7 @@ def build_modmissiontable_mxml() -> str:
         _stage_wrap(
             0,
             "GcMissionSequencePirates",
-            '\t\t\t\t\t\t\t<Property name="PirateSpawnType" value="ProbeSuccess" />\n\t\t\t\t\t\t\t<Property name="NumSquads" value="1" />\n\t\t\t\t\t\t\t<Property name="AttackDefinition" value="PIRATE" />\n\t\t\t\t\t\t\t<Property name="RewardMessageOverride" value="" />\n\t\t\t\t\t\t\t<Property name="Silent" value="true" />\n\t\t\t\t\t\t\t<Property name="DistanceOverride" value="-1800.000000" />\n\t\t\t\t\t\t\t<Property name="ForceSpawn" value="true" />',
+            '\t\t\t\t\t\t\t<Property name="PirateSpawnType" value="ProbeSuccess" />\n\t\t\t\t\t\t\t<Property name="NumSquads" value="1" />\n\t\t\t\t\t\t\t<Property name="AttackDefinition" value="NH_FLANK" />\n\t\t\t\t\t\t\t<Property name="RewardMessageOverride" value="" />\n\t\t\t\t\t\t\t<Property name="Silent" value="true" />\n\t\t\t\t\t\t\t<Property name="DistanceOverride" value="-1800.000000" />\n\t\t\t\t\t\t\t<Property name="ForceSpawn" value="true" />',
         ),
         _stage_wrap(
             1,
@@ -997,11 +1871,11 @@ def build_modmissiontable_mxml() -> str:
     )
 
     sw_opts = "\n".join([
-        _puzzle_option_xml(0, "NH_SW_OPT_STAY", "", [], "", False, True),
+        _puzzle_option_xml(0, "NH_SW_OPT_STAY", "", ["R_NH_QUIET"], "", False, True, True),
         _puzzle_option_xml(1, "NH_SW_OPT_ESC", "", ["R_NH_TO_ESC"], "NH_SW_ESC", False, False),
         _puzzle_option_xml(2, "NH_SW_OPT_FGT", "", ["R_NH_TO_FGT"], "NH_SW_FGT", False, False),
     ])
-    sw_leave = _puzzle_option_xml(0, "ALL_REQUEST_LEAVE", "", [], "", False, True)
+    sw_leave = _puzzle_option_xml(0, "NH_SW_CLOSE", "", ["R_NH_QUIET"], "", False, True, True)
     sw_dialog = "\n".join([
         '\t\t\t<Property name="Dialog" value="GcAlienPuzzleTable">',
         '\t\t\t\t<Property name="Table">',
@@ -1139,37 +2013,53 @@ def build_modmissiontable_mxml() -> str:
         '\t\t\t\t\t\t</Property>\n'
         '\t\t\t\t\t</Property>\n'
         '\t\t\t\t</Property>\n'
+        + _quiet_reward_entry() + '\n'
         '\t\t\t</Property>'
     )
-    sw_stages = _stage_wrap(
-        0,
-        "GcMissionSequenceCommunicator",
-        '\t\t\t\t\t\t\t<Property name="Message" value="NH_SW_MSG" />\n'
-        '\t\t\t\t\t\t\t<Property name="VRMessage" value="NH_SW_MSG" />\n'
-        '\t\t\t\t\t\t\t<Property name="OptionalWaitMessage" value="" />\n'
-        '\t\t\t\t\t\t\t<Property name="OSDMessage" value="NH_ACT1_OSD_COMMS" />\n'
-        '\t\t\t\t\t\t\t<Property name="Comms" value="GcPlayerCommunicatorMessage">\n'
-        '\t\t\t\t\t\t\t\t<Property name="Dialog" value="NH_SW_DLG" />\n'
-        '\t\t\t\t\t\t\t\t<Property name="ShowHologram" value="true" />\n'
-        '\t\t\t\t\t\t\t\t<Property name="CommunicatorType" value="HoloNoone" />\n'
-        '\t\t\t\t\t\t\t\t<Property name="RaceOverride" value="GcAlienRace">\n'
-        '\t\t\t\t\t\t\t\t\t<Property name="AlienRace" value="None" />\n'
-        '\t\t\t\t\t\t\t\t</Property>\n'
-        '\t\t\t\t\t\t\t\t<Property name="ShipHUDOverride" value="HUD_INC_MYSTERY" />\n'
-        '\t\t\t\t\t\t\t\t<Property name="HailAudioOverride" value="GcAudioWwiseEvents">\n'
-        '\t\t\t\t\t\t\t\t\t<Property name="AkEvent" value="INVALID_EVENT" />\n'
-        '\t\t\t\t\t\t\t\t</Property>\n'
-        '\t\t\t\t\t\t\t</Property>\n'
-        '\t\t\t\t\t\t\t<Property name="AutoOpen" value="false" />\n'
-        '\t\t\t\t\t\t\t<Property name="UsePulseEncounterObjectAsAttachment" value="false" />\n'
-        '\t\t\t\t\t\t\t<Property name="MinTimeInSpaceBeforeCall" value="0.000000" />\n'
-        '\t\t\t\t\t\t\t<Property name="FormatDialogIDWithSeasonData" value="" />\n'
-        '\t\t\t\t\t\t\t<Property name="DebugText" value="Change Protocol" />',
-    )
+    sw_stages = "\n".join([
+        _stage_wrap(
+            0,
+            "GcMissionSequenceCommunicator",
+            '\t\t\t\t\t\t\t<Property name="Message" value="" />\n'
+            '\t\t\t\t\t\t\t<Property name="VRMessage" value="" />\n'
+            '\t\t\t\t\t\t\t<Property name="OptionalWaitMessage" value="" />\n'
+            '\t\t\t\t\t\t\t<Property name="OSDMessage" value="" />\n'
+            '\t\t\t\t\t\t\t<Property name="Comms" value="GcPlayerCommunicatorMessage">\n'
+            '\t\t\t\t\t\t\t\t<Property name="Dialog" value="NH_SW_DLG" />\n'
+            '\t\t\t\t\t\t\t\t<Property name="ShowHologram" value="true" />\n'
+            '\t\t\t\t\t\t\t\t<Property name="CommunicatorType" value="HoloNoone" />\n'
+            '\t\t\t\t\t\t\t\t<Property name="RaceOverride" value="GcAlienRace">\n'
+            '\t\t\t\t\t\t\t\t\t<Property name="AlienRace" value="None" />\n'
+            '\t\t\t\t\t\t\t\t</Property>\n'
+            '\t\t\t\t\t\t\t\t<Property name="ShipHUDOverride" value="HUD_INC_MYSTERY" />\n'
+            '\t\t\t\t\t\t\t\t<Property name="HailAudioOverride" value="GcAudioWwiseEvents">\n'
+            '\t\t\t\t\t\t\t\t\t<Property name="AkEvent" value="INVALID_EVENT" />\n'
+            '\t\t\t\t\t\t\t\t</Property>\n'
+            '\t\t\t\t\t\t\t</Property>\n'
+            '\t\t\t\t\t\t\t<Property name="AutoOpen" value="false" />\n'
+            '\t\t\t\t\t\t\t<Property name="UsePulseEncounterObjectAsAttachment" value="false" />\n'
+            '\t\t\t\t\t\t\t<Property name="MinTimeInSpaceBeforeCall" value="0.000000" />\n'
+            '\t\t\t\t\t\t\t<Property name="FormatDialogIDWithSeasonData" value="" />\n'
+            '\t\t\t\t\t\t\t<Property name="DebugText" value="Change Protocol" />',
+        ),
+        _stage_wrap(1, "GcMissionSequenceWait", "\n".join([
+            _xml(7, '<Property name="DebugText" value="Let the call close" />'),
+            _xml(7, '<Property name="Time" value="1.000000" />'),
+            _xml(7, '<Property name="SuppressMessages" value="true" />'),
+            _xml(7, '<Property name="MultiplyTimeBySeasonValue" value="false" />'),
+        ])),
+        _stage_wrap(2, "GcMissionSequenceStartMission", "\n".join([
+            _xml(7, '<Property name="Message" value="" />'),
+            _xml(7, '<Property name="DebugText" value="Arm the switch again" />'),
+            _xml(7, '<Property name="MissionID" value="NH_SWITCH" />'),
+            _xml(7, '<Property name="MakeCurrent" value="false" />'),
+            _xml(7, '<Property name="Restart" value="true" />'),
+            _xml(7, '<Property name="Forced" value="false" />'),
+        ])),
+    ])
     m_sw = _mission_xml(
         "NH_SWITCH", "NH_SW_TITLE_%d", "NH_SW_SUB_%d", "NH_SW_DESC_%d", "NH_SW_OBJ",
         "AllModes", sw_dialog, '\t\t\t<Property name="ScanEvents" />', sw_rewards, sw_stages,
-        restart_on_completion=True,
     )
     fin_se = "\n".join([
         '\t\t\t<Property name="ScanEvents">',
@@ -1210,8 +2100,8 @@ def build_modmissiontable_mxml() -> str:
         _stage_wrap(11, "GcMissionSequenceGetToScanEvent", '\t\t\t\t\t\t\t<Property name="Message" value="NH_SITE_MSG_TRADE" />\n\t\t\t\t\t\t\t<Property name="Event" value="SE_NH_TRADE" />\n\t\t\t\t\t\t\t<Property name="Distance" value="80.000000" />\n\t\t\t\t\t\t\t<Property name="EndEventWhenReached" value="true" />'),
     ])
     m_sites = _mission_xml(
-        "NH_SITES", "NH_SITE_TITLE_%d", "NH_SITE_SUB_%d", "NH_SITE_DESC_%d", "NH_SITE_OBJ",
-        "AllModes", empty_dialog, site_se, empty_rewards, site_stages,
+        "NH_SITES", "NH_SITE_TITLE_%d", "NH_SITE_SUB_%d", "NH_SITE_DESC_%d",         "NH_SITE_OBJ",
+        "None", empty_dialog, site_se, empty_rewards, site_stages,
     )
     orbit_se = "\n".join([
         '\t\t\t<Property name="ScanEvents">',
@@ -1226,17 +2116,40 @@ def build_modmissiontable_mxml() -> str:
         _stage_wrap(3, "GcMissionSequenceGetToScanEvent", '\t\t\t\t\t\t\t<Property name="Message" value="NH_ORB_MSG_HULL" />\n\t\t\t\t\t\t\t<Property name="Event" value="SE_NH_HULL" />\n\t\t\t\t\t\t\t<Property name="Distance" value="150.000000" />\n\t\t\t\t\t\t\t<Property name="EndEventWhenReached" value="true" />'),
     ])
     m_orbit = _mission_xml(
-        "NH_ORBIT", "NH_ORB_TITLE_%d", "NH_ORB_SUB_%d", "NH_ORB_DESC_%d", "NH_ORB_OBJ",
-        "AllModes", empty_dialog, orbit_se, empty_rewards, orbit_stages,
+        "NH_ORBIT", "NH_ORB_TITLE_%d", "NH_ORB_SUB_%d", "NH_ORB_DESC_%d",         "NH_ORB_OBJ",
+        "None", empty_dialog, orbit_se, empty_rewards, orbit_stages,
     )
-    m_iris = _contact_mission("NH_NPC_IRIS", "NH_IRIS", empty_rewards)
-    m_keel = _contact_mission("NH_NPC_KEEL", "NH_KEEL", empty_rewards)
-    m_vess = _contact_mission("NH_NPC_VESS", "NH_VESS", empty_rewards)
-    m_sable = _contact_mission("NH_SABLE", "NH_SABLE", empty_rewards)
+    m_iris = _recruit_mission(
+        "NH_NPC_IRIS", "NH_IRIS", ENCOUNTER_IRIS, "SE_NH_IRIS", "Ruin", "40.000000", "R_NH_EGG_IRIS",
+        ("Iris", "Glasswing", "Butterfly", "Lush", "0.550000", 4811, 4812),
+    )
+    m_keel = _recruit_mission(
+        "NH_NPC_KEEL", "NH_KEEL", ENCOUNTER_KEEL, "SE_NH_KEEL", "CrashedFreighter", "80.000000", "R_NH_EGG_KEEL",
+        ("Keel", "Dock Skimmer", "Bird", "Lush", "1.000000", 7721, 7722),
+    )
+    m_vess = _recruit_mission(
+        "NH_NPC_VESS", "NH_VESS", ENCOUNTER_VESS, "SE_NH_VESS", "Shelter", "25.000000", "R_NH_EGG_VESS",
+        ("Vess", "Haven Crab", "Crab", "Lush", "1.400000", 9031, 9032),
+        inside=True,
+    )
+    m_sable = _sable_mission()
+    m_crew = _crew_mission()
+    m_town = _town_mission()
+    m_ledger = _ledger_mission()
+    m_vigil = _vigil_mission()
+    m_mono = _monolith_mission()
+    m_scout = _scout_mission()
     m_pursue = _pursuit_mission()
     m_swarm = _swarm_mission()
     m_evac = _evac_mission()
-    missions = "\n".join([m1, m_sw, m_sites, m_orbit, m_iris, m_keel, m_vess, m_sable, m_esc, m_fgt, m_pursue, m_swarm, m_evac, m_fin])
+    m_ship, m_ship_late = _ship_missions()
+    m_hunt, m_wyrm = _dragon_missions()
+    missions = "\n".join([
+        m1, m_sw, m_sites, m_orbit, m_iris, m_keel, m_vess, m_sable,
+        m_crew, m_town, m_ledger, m_vigil, m_mono, m_scout,
+        m_esc, m_fgt, m_pursue, m_swarm, m_evac, m_fin,
+        m_ship, m_ship_late, m_hunt, m_wyrm,
+    ])
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<Data template="cGcMissionTable">\n'
@@ -1254,6 +2167,10 @@ def main() -> None:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "LOCTABLE.MXML").write_text(build_loctable_mxml(), encoding="utf-8")
+    write_scenes(out)
+    write_dragon_model(out)
+    write_skins(out)
+    write_knowledge_stones(out)
     m_dir = out / "METADATA" / "SIMULATION" / "MISSIONS" / "TABLES"
     m_dir.mkdir(parents=True, exist_ok=True)
     (m_dir / "MODMISSIONTABLE.MXML").write_text(build_modmissiontable_mxml(), encoding="utf-8")

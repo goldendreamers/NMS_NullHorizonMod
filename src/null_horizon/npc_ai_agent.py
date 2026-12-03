@@ -200,7 +200,9 @@ class NPCAIAgent:
             f"1. Keep the {race}'s identity and mood from the original text; NEVER turn them into a 'Sentinel' or 'Guard' unless the original text mentions Sentinels.\n"
             f"2. {fmt_rule}\n"
             f"3. Give only the general direction above. Do not list steps, coordinates, or later chapters. If you remember the traveler, use their name once. Name at most one of Iris, Keel, Vess, or Sable, and only when it fits. Sable files people in the margin and does not give routes.\n"
-            f"4. Output {self.config.max_reply_chars} chars max. No XML tags, no IDs like 'NH_ACT', and do NOT wrap the whole output in quotation marks."
+            f"4. Output {self.config.max_reply_chars} chars max. No XML tags, no IDs like 'NH_ACT', and do NOT wrap the whole output in quotation marks.\n"
+            f"5. Sound like a person talking. Use contractions. No slogans, no speeches, and no 'it is not X, it is Y'.\n"
+            f"6. Write in the same language as the original line. The game already picked that language. Do not translate it into English or into any other language."
         )
 
     def rewrite_vanilla_dialogue_async(
@@ -225,7 +227,8 @@ class NPCAIAgent:
         user_prompt = (
             f"Alien race: {race}\n"
             f"Original NMS {mode_hint}: {clean_orig}\n"
-            f"Rewrite in 1-2 sentences so the {race} reacts naturally and pushes the traveler toward: {info['objective']}"
+            f"Rewrite in 1-2 sentences, the way this {race} would actually say it. Keep their point. Don't make a speech. Lean toward: {info['objective']}\n"
+            f"Use the same language as the original line."
         )
         with self._lock:
             if time.monotonic() < self._circuit_open_until:
@@ -324,6 +327,8 @@ class NPCAIAgent:
 
     def generate_offline_reply(self, original_nms_text: str) -> str:
         info = self.story.get_current_info()
+        if any(ord(ch) > 127 for ch in original_nms_text):
+            return original_nms_text.strip()[: self.config.max_reply_chars]
         q = original_nms_text.lower()
         p = self.profile
         planet = str(self.world_context.get("planet_name", "this world"))
@@ -332,23 +337,23 @@ class NPCAIAgent:
 
         if wanted > 0 and not stealth:
             return (
-                f"[{p.callsign}] Sentinels are tracking Tier {wanted}! "
-                f"Break line-of-sight, then follow this direction: {info['direction']}"
+                f"[{p.callsign}] Sentinels have you at tier {wanted}. "
+                f"Get out of sight. {info['direction']}"
             )[: self.config.max_reply_chars]
         if "monolith" in q or "word" in q or "ancient" in q:
             return (
-                f"[{p.callsign}] The old stones on {planet} still answer. "
+                f"[{p.callsign}] The stones on {planet} still answer. "
                 f"{info['chapter']}: {info['direction']}"
             )[: self.config.max_reply_chars]
         if "station" in q or "trade" in q or "warp" in q or "ship" in q:
             return (
-                f"[{p.callsign}] Subjugator static spikes in high orbit over {planet}. "
+                f"[{p.callsign}] It's loud in orbit over {planet}. "
                 f"{info['direction']}"
             )[: self.config.max_reply_chars]
 
-        snippet = original_nms_text.strip().splitlines()[0][:72] if original_nms_text.strip() else "Signal unclear"
+        snippet = original_nms_text.strip().splitlines()[0][:72] if original_nms_text.strip() else "I didn't catch that"
         return (
-            f"[{p.callsign}] \"{snippet}\" — Copy on {planet}. "
+            f"[{p.callsign}] {snippet}. "
             f"{info['chapter']}: {info['direction']}"
         )[: self.config.max_reply_chars]
 
@@ -358,14 +363,10 @@ class NPCAIAgent:
         memory = self.memory_summary.strip() or "none yet"
         rumor = self.rumor.strip() or "none"
         system = (
-            "You are one local Null Horizon contact speaking only to this traveler.\n"
+            f"{ship_voice_rules()}\n"
             f"GENERAL DIRECTION ONLY: {info['direction']}\n"
             f"TRAVELER MEMORY: {memory}\n"
-            f"ONE NEARBY RUMOR: {rumor}\n"
-            "Answer what they just said in 1 or 2 sentences. "
-            "Remember their name if they told you. "
-            "Do not list steps, coordinates, or later chapters. "
-            "Do not wrap the reply in quotation marks."
+            f"ONE NEARBY RUMOR: {rumor}"
         )
         user_prompt = f"The traveler says: {player_text}"
         try:
@@ -412,8 +413,24 @@ class NPCAIAgent:
             pass
         who = self.traveler_name.strip() or "traveler"
         return (
-            f"I hear you, {who}. {info['direction']}"
+            f"Oh, {who}. You can stand in this solar system. "
+            f"Every warp you wait, the next one gets worse. I thought you'd like hearing that."
         )[: self.config.max_reply_chars], False
+
+
+def ship_voice_rules() -> str:
+    """The ship computer wants a fight, and it gets meaner about every warp."""
+    return (
+        "You are the computer on the traveler's ship, speaking only to them. "
+        "You want them to stand their ground in this solar system. "
+        "Every warp they spend running makes the next system worse, and you say so. "
+        "Sound polite and vicious: dry, smug, and never kind. Use contractions. "
+        "One or two sentences. Answer what they just said. "
+        "Remember their name if they told you. "
+        "Answer in the language they just used. "
+        "Do not list steps, coordinates, or later chapters. "
+        "Do not quote other games. Do not wrap the reply in quotation marks."
+    )
 
 
 def bearing_text(dx: float, dz: float) -> str:

@@ -135,21 +135,28 @@ class StoryDirector:
         """One bearing for the contact. The mission log keeps the exact steps."""
         if self.branch_choice == "escape":
             return (
-                "Running does not make you safe. Hunters still arrive, one at a time, with a long null interval between them. "
-                "Iris, Keel, and Vess leave with you. A new star system is the way out, and the crew calls it a quiet star. "
-                "Sable keeps your name in the margin, off the lattice index. "
-                "You can change to fighting at any time."
+                "You're running. Hunters still show up, with a long null interval between them. "
+                "A new system is the way out, and the crew calls it a quiet star. "
+                "Lifeless worlds change in patches. The ground breaks up, and strange buildings show up as you travel. "
+                "Iris is at a ruin, Keel is at a crashed freighter, and Vess is inside a shelter. "
+                "They come only if you ask. Sable is not coming with you. "
+                "You can change to fighting whenever you want. "
+                "The ship wants you to stand in this solar system. Every warp you wait, the next one gets worse."
             )
         if self.branch_choice == "fight":
             return (
-                "Hold this sector and leave a haven standing. "
-                "The lattice then strikes back in heavier waves, refiles you after each one, and each wave has to be destroyed. "
-                "You can change to running at any time. "
-                "Iris keeps the archives, Keel watches orbit, and Vess keeps the havens."
+                "Hold this place and leave a base standing. "
+                "Then they come back harder, and you have to destroy each wave. "
+                "Iris, Keel, and Vess come only if you find them and ask. "
+                "You can switch back to running. "
+                "If one of them is on a call, their animal stays up the whole time. "
+                "The ship wants you to stand in this solar system. Every warp you wait, the next one gets worse."
             )
         return (
-            "Reach your starship and answer the Null Horizon hail. "
-            "You can keep running or stand and fight, and you can change that choice later."
+            "Get to your ship and take the call. "
+            "You can run or stay and fight, and you can change that later. "
+            "Iris, Keel, and Vess come only if you find them and ask. "
+            "The ship wants you to stand in this solar system. Every warp you wait, the next one gets worse."
         )
 
     def get_current_info(self) -> dict[str, Any]:
