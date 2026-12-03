@@ -1,20 +1,23 @@
-"""Kobolds as their own people, filed on the unused Diplomats index.
+"""Kobolds as their own people, in the same system draw as the three.
 
-GcAlienRace has nine values. A tenth index would write past the NPC model
-list, the race scale list, and the word-knowledge flags. Kobolds use the
-unused Diplomats index. Player text says Kobold. They are not Gek, and they
-are not labelled diplomats. The talking body is the CC0 kobold scene. Three
-more CC0 bodies stand in the world: dragonblood, half-dragon, and dragonkin.
+The inhabited-system draw stores 0, 1, or 2. The text hook widens that draw
+to four and stores the fourth result as itself. That result is 3. The game
+has no tenth race value, so 3 is the existing slot after the three peoples.
+The model, the words, and the station guests for that slot are the kobold.
+Player text says Kobold. Diplomats is left on its own model, so anomaly
+staff are not this people. Uncharted systems still store 7 and stay empty.
 
-Each Gek placement is copied onto the same node, with SpawnAnyMajorRace set,
-and the chance multiplied by 0.34. Gek only stand in Gek systems, so that
-third brings the two crowds out near each other.
+Station posts with no race of their own wear whichever people owns the
+system, so a kobold system wears this body and a Gek system keeps the Gek.
+The shared station posts also get one kobold copy that can stand in any
+people's station. Gek-only posts are not copied. The extra bodies are not
+added to every world's object list.
 
 The words are the published Koboxora examples from Yeva Agetuya, plus the
 welcome on the language's own front page. The site is
 http://koboxora.free.fr/. This is not the whole lexicon, and it is not a
-claim that the lexicon is public domain. Knowledge stones, the craftable
-stone, and the four standing bodies grant one word from that list.
+claim that the lexicon is public domain. The craftable stone grants one
+word from that list.
 """
 
 from __future__ import annotations
@@ -35,27 +38,47 @@ from null_horizon.dragons import (
 )
 from null_horizon.geometry import DRAGON_HEAD_SCENE, mesh_from_gltf, tint_mesh, write_prop_model
 
-RACE = "Diplomats"
+# Index 3 is the fourth result of the system draw. The enum name of that
+# index is Robots. The people who use it are kobolds.
+RACE = "Robots"
 GEK = "Traders"
+LIFEFORM_SLOT = 3
 DIPLOMAT_SLOT = 5
+VANILLA_DIPLOMAT_SCENE = "MODELS/COMMON/PLAYER/PLAYERCHARACTER/NPCFOURTH.SCENE.MBIN"
+# Shared posts inside a normal space station. Half of these rolls wear the
+# kobold. Polo, the builder, and the other peoples' own posts are not here.
+STATION_RULES = frozenset({
+    "GENERIC",
+    "FILLER",
+    "FILLER_STATIC",
+    "NPC_TECHSHOP",
+    "NPC_BLACKMARKET",
+    "TECHSHOP_SUIT",
+    "TECHSHOP_SHIP",
+    "TECHSHOP_WEAP",
+    "TECHSHOP_VEH",
+    "NPC_BUILDSHOP",
+    "NPC_MISSIONSHOP",
+    "NPC_GUILDSHOP",
+    "NPC_SCRAPSHOP",
+    "NPC_BONESHOP",
+    "NPC_MAPSHOP",
+    "NPC_SPECIALSHOP",
+    "NPC_SPOOKSHOP",
+})
+STATION_CHANCE = "0.500000"
 TRADER_SLOT = 0
 _RACE_NAMES = (
     "Traders", "Warriors", "Explorers", "Robots", "Atlas",
     "Diplomats", "Exotics", "None", "Builders",
 )
-CHANCE_SCALE = 0.34
-
 STONE = "NH_KB_STONE"
 REWARD = "R_NH_KBWORD"
 STONE_SCENE = "MODELS/PLANETS/CREATURES/NULLHORIZON/KOBOLD/STONE.SCENE.MBIN"
 STONE_ENTITY = "MODELS/PLANETS/CREATURES/NULLHORIZON/KOBOLD/STONE.ENTITY.MBIN"
 STONE_VISUAL = "MODELS/PLANETS/BIOMES/WEIRD/HEXAGON/GEOMETRIC.SCENE.MBIN"
-STONE_COVERAGE = "0.055000"
-STONE_DENSITY = "0.008000"
 STONE_FERRITE = "40"
 FERRITE = "LAND1"
-SKIN_COVERAGE = "0.045000"
-SKIN_DENSITY = "0.008000"
 
 HEAD_MOUNT = "NH_HEAD_MOUNT"
 SKIN_ROOT = "MODELS/PLANETS/CREATURES/NULLHORIZON/KOBOLDS"
@@ -131,7 +154,6 @@ _BOBBLE = (
     Path("metadata/gameplay/customisationshipbobbleheads.MXML"),
     Path("metadata/gamestate/playerdata/bobbleheadcustomisationdata.MXML"),
 )
-_BIOMES = Path("metadata/simulation/solarsystem/biomes")
 
 
 def assert_ids_fit() -> None:
@@ -245,7 +267,20 @@ def _copy_empty_slot(text: str, name: str, source: int, target: int, zero_means_
 
 
 def patch_speech_table(text: str) -> str:
-    """Add the Koboxora examples on the Diplomats race."""
+    """Add the Koboxora examples on the fourth lifeform."""
+    spans = _spans_of_type(text, "GcAlienSpeechEntry")
+    moved = []
+    for start, end, block in spans:
+        match = re.search(r'<Property name="Id" value="([^"]*)"', block)
+        word_id = match.group(1) if match else ""
+        if word_id in {word[0] for word in WORDS} and 'AlienRace" value="Diplomats"' in block:
+            moved.append((start, end, block.replace(
+                'AlienRace" value="Diplomats"',
+                f'AlienRace" value="{RACE}"',
+                1,
+            )))
+    for start, end, block in reversed(moved):
+        text = text[:start] + block + text[end:]
     missing = [word for word in WORDS if f'name="Id" value="{word[0]}"' not in text]
     if not missing:
         return text
@@ -266,13 +301,6 @@ def patch_speech_table(text: str) -> str:
         clones.append(block)
     _start, end, _block = spans[-1]
     return text[:end] + "\n" + "\n".join(clones) + text[end:]
-
-
-def _scaled_chance(block: str) -> str:
-    match = re.search(r'<Property name="SpawnChance" value="([^"]+)"', block)
-    if match is None:
-        raise SystemExit("kobold patch could not find SpawnChance")
-    return f"{float(match.group(1)) * CHANCE_SCALE:.6f}"
 
 
 def _named_list_span(text: str, name: str) -> tuple[int, int, str]:
@@ -308,53 +336,101 @@ def _race_filename(text: str, name: str, index: int) -> str:
         return match.group(1) if match else ""
 
 
-def patch_npc_spawn(text: str) -> str:
-    """Stand kobolds on the Gek nodes, at about a third of each Gek chance, in every system.
+def _rule_id(block: str) -> str:
+    match = re.search(r'<Property name="PlacementRuleId" value="([^"]*)"', block)
+    return match.group(1) if match else ""
 
-    The body is the kobold mesh. The knowledge tables only have nine race
-    indexes, so this people is filed on the unused Diplomats index. The
-    player-facing name, models, and words are Kobold.
+
+def _block_index(block: str) -> int:
+    match = re.search(r'_index="(\d+)"', block)
+    if match is None:
+        raise SystemExit("kobold patch could not find a placement index")
+    return int(match.group(1))
+
+
+def _reindex_placements(text: str) -> str:
+    spans = _spans_of_type(text, "GcNPCPlacementInfo")
+    fixes = [
+        (start, end, _reindex(block, index))
+        for index, (start, end, block) in enumerate(spans)
+        if _block_index(block) != index
+    ]
+    for start, end, block in reversed(fixes):
+        text = text[:start] + block + text[end:]
+    return text
+
+
+def _is_station_guest(block: str) -> bool:
+    return (
+        f'AlienRace" value="{RACE}"' in block
+        and 'SpawnAnyMajorRace" value="true"' in block
+        and _rule_id(block) in STATION_RULES
+    )
+
+
+def _station_guest(block: str, index: int) -> str:
+    """A kobold who can stand this post in any people's station."""
+    guest = _reindex(block, index)
+    guest = _set_inside(guest, "Race", "AlienRace", RACE)
+    guest = _set_attr(guest, "SpawnAnyMajorRace", "true")
+    guest = _set_attr(guest, "SpawnChance", STATION_CHANCE)
+    guest = _set_attr(guest, "MustPlace", "false")
+    if 'name="PlaceAtLeastOne"' in guest:
+        guest = _set_attr(guest, "PlaceAtLeastOne", "false")
+    return guest
+
+
+def patch_npc_spawn(text: str) -> str:
+    """Give the fourth lifeform the kobold body, and a place on other stations.
+
+    Shared posts have no race of their own, so they wear the body of the
+    people who own the system. The fourth draw result is index 3, so that
+    model slot wears the kobold. Diplomats goes back to its own body.
+    Posts that belong to the Gek stay Gek. A diplomat post that was copied
+    from a Gek rule, or added as a station guest, is removed. The shared
+    station posts get one extra kobold roll.
     """
-    text = _set_race_filename(text, "NPCModelNames", DIPLOMAT_SLOT, KOBOLD_SCENE)
+    text = _set_race_filename(text, "NPCModelNames", LIFEFORM_SLOT, KOBOLD_SCENE)
+    if _race_filename(text, "NPCModelNames", DIPLOMAT_SLOT) == KOBOLD_SCENE:
+        text = _set_race_filename(text, "NPCModelNames", DIPLOMAT_SLOT, VANILLA_DIPLOMAT_SCENE)
     if 'name="NPCRaceScale"' in text:
-        current = _race_filename(text, "NPCRaceScale", DIPLOMAT_SLOT)
-        try:
-            blank = float(current) == 0.0
-        except ValueError:
-            blank = current.strip() in {"", "None"}
-        if blank:
-            text = _set_race_filename(text, "NPCRaceScale", DIPLOMAT_SLOT, "1.000000")
-    traders = []
-    for _start, _end, block in _spans_of_type(text, "GcNPCPlacementInfo"):
-        if f'AlienRace" value="{GEK}"' in block:
-            traders.append(block)
-    if not traders:
+        text = _set_race_filename(text, "NPCRaceScale", LIFEFORM_SLOT, "1.000000")
+    spans = _spans_of_type(text, "GcNPCPlacementInfo")
+    gek_rules = {
+        _rule_id(block)
+        for _start, _end, block in spans
+        if f'AlienRace" value="{GEK}"' in block
+    }
+    if not gek_rules:
         raise SystemExit("kobold patch could not find a Gek placement")
-    rule_ids = []
-    for block in traders:
-        match = re.search(r'<Property name="PlacementRuleId" value="([^"]*)"', block)
-        rule_ids.append(match.group(1) if match else "")
-    already = False
-    for _start, _end, block in _spans_of_type(text, "GcNPCPlacementInfo"):
-        if f'AlienRace" value="{RACE}"' not in block:
+    removals = [
+        (start, end)
+        for start, end, block in spans
+        if 'AlienRace" value="Diplomats"' in block and (
+            'SpawnAnyMajorRace" value="true"' in block or _rule_id(block) in gek_rules
+        )
+    ]
+    for start, end in reversed(removals):
+        text = text[:start] + text[end:]
+    if removals:
+        text = _reindex_placements(text)
+    spans = _spans_of_type(text, "GcNPCPlacementInfo")
+    already = {_rule_id(block) for _start, _end, block in spans if _is_station_guest(block)}
+    guests = []
+    seen = set(already)
+    for _start, _end, block in spans:
+        rule = _rule_id(block)
+        if rule not in STATION_RULES or rule in seen:
             continue
-        match = re.search(r'<Property name="PlacementRuleId" value="([^"]*)"', block)
-        if match and match.group(1) in rule_ids:
-            already = True
-            break
-    if already:
-        return text
-    clones = []
-    total = len(_spans_of_type(text, "GcNPCPlacementInfo"))
-    for offset, block in enumerate(traders):
-        clone = _reindex(block, total + offset)
-        clone = _set_inside(clone, "Race", "AlienRace", RACE)
-        clone = _set_attr(clone, "SpawnAnyMajorRace", "true")
-        clone = _set_attr(clone, "MustPlace", "false")
-        clone = _set_attr(clone, "PlaceAtLeastOne", "false")
-        clone = _set_attr(clone, "SpawnChance", _scaled_chance(block))
-        clones.append(clone)
-    return _append_after_last(text, "GcNPCPlacementInfo", "\n".join(clones))
+        if 'AlienRace" value="None"' not in block:
+            continue
+        guests.append(block)
+        seen.add(rule)
+    for offset, block in enumerate(guests):
+        text = _append_after_last(text, "GcNPCPlacementInfo", _station_guest(block, len(spans) + offset))
+    if guests:
+        text = _reindex_placements(text)
+    return text
 
 
 def patch_bobbleheads(text: str) -> str:
@@ -368,63 +444,6 @@ def patch_bobbleheads(text: str) -> str:
     block = _set_text(block, "LinkedTechId", HEAD_MOUNT)
     block = _set_text(block, "Filename", DRAGON_HEAD_SCENE)
     return _append_after_last(text, "GcCustomisationBobbleHead", block)
-
-
-def _spawn_specs() -> tuple[tuple[str, str, str], ...]:
-    specs = [(STONE_SCENE, STONE_COVERAGE, STONE_DENSITY)]
-    for stem, _file, _colour, _scale in SKINS:
-        specs.append((f"{SKIN_ROOT}/{stem}.SCENE.MBIN", SKIN_COVERAGE, SKIN_DENSITY))
-    return tuple(specs)
-
-
-def patch_object_list(text: str) -> str:
-    pending = [spec for spec in _spawn_specs() if spec[0] not in text]
-    if not pending:
-        return text
-    spans = _spans_of_type(text, "GcObjectSpawnData")
-    chosen = [span for span in spans if 'name="Objects"' in span[2][:180]]
-    if not chosen:
-        chosen = spans
-    if not chosen:
-        raise SystemExit("object list has no spawn to copy")
-    indexes = [
-        int(match.group(1))
-        for match in re.finditer(r'value="GcObjectSpawnData(?:\.xml)?" _index="(\d+)"', text)
-    ]
-    nxt = max(indexes, default=-1) + 1
-    clones = []
-    for offset, (scene, coverage, density) in enumerate(pending):
-        block = _reindex(chosen[-1][2], nxt + offset)
-        block = _set_text(block, "Filename", scene)
-        block = _set_attr(block, "Coverage", coverage)
-        block = _set_attr(block, "FlatDensity", density)
-        match = re.search(r'<Property name="Placement" value="([^"]*)"', block)
-        if match is not None and not match.group(1).startswith(("Gc", "Tk")):
-            block = _set_attr(block, "Placement", "SPARSECLUMP")
-        clones.append(block)
-    end = chosen[-1][1]
-    return text[:end] + "\n" + "\n".join(clones) + text[end:]
-
-
-def patch_biome_objects(root: Path) -> list[Path]:
-    biome_root = _find(root, _BIOMES)
-    if biome_root is None or not biome_root.is_dir():
-        raise SystemExit(f"biomes folder missing under {root}")
-    written: list[Path] = []
-    found = False
-    for path in sorted(biome_root.rglob("*")):
-        if not path.is_file() or path.suffix.lower() not in {".mxml", ".exml"}:
-            continue
-        text = path.read_text(encoding="utf-8")
-        if "GcObjectSpawnData" not in text:
-            continue
-        found = True
-        updated = patch_object_list(text)
-        if _write_if_changed(path, updated):
-            written.append(path)
-    if not found:
-        raise SystemExit("no biome object list to receive a knowledge stone")
-    return written
 
 
 def reward_items() -> list[str]:
@@ -449,8 +468,17 @@ def reward_items() -> list[str]:
 
 
 def ensure_reward_table(text: str) -> str:
-    if f'_id="{REWARD}"' in text:
-        return text
+    token = f'_id="{REWARD}"'
+    at = text.find(token)
+    if at >= 0:
+        end = text.find('value="GcGenericRewardTableEntry', at + len(token))
+        if end < 0:
+            end = len(text)
+        block = text[at:end].replace(
+            'AlienRace" value="Diplomats"',
+            f'AlienRace" value="{RACE}"',
+        )
+        return text[:at] + block + text[end:]
     from null_horizon.dragons import _insert_into_list, _reward_entry
     indexes = [
         int(match.group(1))
@@ -621,7 +649,7 @@ def write_knowledge_stones(out_dir: Path) -> list[Path]:
 
 
 def patch_tables(root: Path) -> list[Path]:
-    """Patch speech, NPC placement, the dashboard head, and standing stones."""
+    """Patch speech, NPC placement, and the dashboard head."""
     written: list[Path] = []
     jobs = (
         (_locate(root, _SPEECH, "GcAlienSpeechEntry"), patch_speech_table),
@@ -632,5 +660,4 @@ def patch_tables(root: Path) -> list[Path]:
         updated = patch(path.read_text(encoding="utf-8"))
         if _write_if_changed(path, updated):
             written.append(path)
-    written.extend(patch_biome_objects(root))
     return written

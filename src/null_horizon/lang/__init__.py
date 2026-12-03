@@ -7,7 +7,25 @@ simplified text, which is the script that client expects.
 
 from __future__ import annotations
 
-from null_horizon.lang import de, dragons, es, es419, fr, it, ja, ko, kobolds, nl, pl, pt, ptbr, ru, zh, zht
+from null_horizon.lang import (
+    de,
+    dragons,
+    es,
+    es419,
+    fr,
+    it,
+    ja,
+    ko,
+    kobolds,
+    nl,
+    pl,
+    pt,
+    ptbr,
+    ru,
+    weapons as weapon_lines,
+    zh,
+    zht,
+)
 
 GAME_LANGUAGES: tuple[str, ...] = (
     "English",
@@ -54,6 +72,7 @@ def localised(loc_id: str, english: str) -> dict[str, str]:
             table.get(loc_id)
             or dragons.EXTRA.get(language, {}).get(loc_id)
             or kobolds.EXTRA.get(language, {}).get(loc_id)
+            or weapon_lines.EXTRA.get(language, {}).get(loc_id)
         )
         if text is None:
             raise KeyError(f"{language} is missing {loc_id}")

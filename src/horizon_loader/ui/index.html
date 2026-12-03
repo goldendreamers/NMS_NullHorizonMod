@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No Man's Sky</title>
+<style>
+  :root {
+    --bg: #070b10;
+    --ink: #e7eef2;
+    --dim: #8e9aa6;
+    --faint: #667480;
+    --line: rgba(231, 238, 242, 0.1);
+    --orange: #f0a14a;
+    --orange-2: #ffd7a8;
+    --wash: rgba(240, 161, 74, 0.14);
+    --teal: #8fd0c8;
+    --danger: #e08b7a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: #030508;
+    font: 18px/1.45 "Avenir Next", Futura, "Century Gothic", "Segoe UI", sans-serif;
+  }
+  .sky, .vignette { position: fixed; inset: 0; pointer-events: none; }
+  .sky { z-index: 0; overflow: hidden; background: radial-gradient(120% 80% at 70% 100%, #102028 0%, #070b12 42%, #030508 100%); }
+  .sky::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 5, 8, 0.82);
+    opacity: 1;
+    transition: opacity 0.45s ease;
+  }
+  body.at-menu .sky::after { opacity: 0; }
+  .stars, .stars.far {
+    position: absolute;
+    inset: -10% -5%;
+    background-repeat: no-repeat;
+    animation: star-drift 96s linear infinite;
+  }
+  .stars {
+    background-image:
+      radial-gradient(1.4px 1.4px at 12% 18%, #fff, transparent),
+      radial-gradient(1px 1px at 22% 72%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1.2px 1.2px at 31% 26%, #fff, transparent),
+      radial-gradient(1px 1px at 44% 14%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1.6px 1.6px at 53% 38%, #fff, transparent),
+      radial-gradient(1px 1px at 63% 22%, rgba(255,244,220,.9), transparent),
+      radial-gradient(1px 1px at 71% 64%, rgba(255,255,255,.75), transparent),
+      radial-gradient(1.3px 1.3px at 78% 16%, #fff, transparent),
+      radial-gradient(1px 1px at 86% 44%, rgba(255,255,255,.65), transparent),
+      radial-gradient(1px 1px at 92% 28%, #fff, transparent),
+      radial-gradient(1px 1px at 8% 48%, rgba(255,255,255,.55), transparent),
+      radial-gradient(1.2px 1.2px at 17% 8%, #fff, transparent),
+      radial-gradient(1px 1px at 38% 58%, rgba(255,255,255,.5), transparent),
+      radial-gradient(1px 1px at 58% 8%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1px 1px at 81% 78%, rgba(255,255,255,.45), transparent);
+  }
+  .stars.far {
+    opacity: 0.55;
+    animation-duration: 140s;
+    background-image:
+      radial-gradient(1px 1px at 6% 32%, #fff, transparent),
+      radial-gradient(1px 1px at 27% 44%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 48% 70%, #fff, transparent),
+      radial-gradient(1px 1px at 66% 48%, rgba(255,255,255,.6), transparent),
+      radial-gradient(1px 1px at 74% 12%, #fff, transparent),
+      radial-gradient(1px 1px at 88% 62%, rgba(255,255,255,.5), transparent),
+      radial-gradient(1px 1px at 15% 84%, #fff, transparent),
+      radial-gradient(1px 1px at 36% 88%, rgba(255,255,255,.4), transparent);
+  }
+  .sun {
+    position: absolute;
+    left: 61%;
+    bottom: 27vh;
+    width: 28vh;
+    height: 28vh;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,248,230,.95) 0%, rgba(240,161,74,.55) 18%, rgba(240,161,74,0) 68%);
+    filter: blur(1px);
+    animation: sun-breathe 9s ease-in-out infinite;
+  }
+  .moon {
+    position: absolute;
+    right: 12vw;
+    top: 14vh;
+    width: 6.5vh;
+    height: 6.5vh;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 32%, #e7eeea, #8b9690 42%, #2c3336 74%);
+    box-shadow: 0 0 30px rgba(210, 225, 218, 0.28);
+  }
+  .planet {
+    position: absolute;
+    left: 54%;
+    bottom: -52vh;
+    width: 128vh;
+    height: 128vh;
+    border-radius: 50%;
+    background:
+      radial-gradient(80% 42% at 48% 8%, rgba(190, 235, 225, 0.42), transparent 46%),
+      radial-gradient(28% 16% at 32% 22%, rgba(18, 48, 52, 0.55), transparent 70%),
+      radial-gradient(22% 12% at 62% 18%, rgba(70, 96, 78, 0.35), transparent 72%),
+      linear-gradient(#1a3e46 0%, #10262c 18%, #0a161c 46%, #05080c 100%);
+    box-shadow:
+      0 -18px 50px rgba(150, 220, 210, 0.18),
+      inset 0 24px 40px rgba(255, 196, 120, 0.08);
+  }
+  .planet::before {
+    content: "";
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: -2.2%;
+    height: 8%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 100%, rgba(210, 245, 238, 0.75), rgba(240, 170, 90, 0.28) 42%, transparent 72%);
+    filter: blur(6px);
+  }
+  .haze {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 38vh;
+    background: linear-gradient(180deg, transparent, rgba(240, 161, 74, 0.05) 30%, rgba(3, 5, 8, 0.2));
+  }
+  .vignette {
+    z-index: 1;
+    background: radial-gradient(ellipse at 28% 58%, transparent 0%, rgba(0, 0, 0, 0.28) 62%, rgba(0, 0, 0, 0.55) 100%);
+  }
+  @keyframes star-drift {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-18px, -28px, 0); }
+  }
+  @keyframes sun-breathe {
+    0%, 100% { opacity: 0.85; }
+    50% { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stars, .stars.far, .sun { animation: none; }
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 42px 40px 150px;
+  }
+  .title-screen {
+    max-width: none;
+    margin: 0;
+    min-height: 100vh;
+    padding: 10vh 8vw 16vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .wordmark {
+    margin: 0 0 7vh;
+    font-size: clamp(26px, 4vw, 56px);
+    font-weight: 500;
+    letter-spacing: 0.34em;
+    padding-left: 28px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .title-menu button {
+    display: block;
+    width: max-content;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    color: rgba(231, 238, 242, 0.58);
+    font-size: clamp(18px, 2vw, 26px);
+    letter-spacing: 0.32em;
+    padding: 11px 0 11px 28px;
+    position: relative;
+  }
+  .title-menu button[aria-current="true"] { color: #fff; }
+  .title-menu button[aria-current="true"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    margin-top: -5px;
+    background: var(--orange);
+    box-shadow: 0 0 12px rgba(240, 161, 74, 0.8);
+  }
+  .menu-sub {
+    display: block;
+    margin-top: 6px;
+    color: var(--dim);
+    font-size: 13px;
+    letter-spacing: 0.16em;
+  }
+  .kicker {
+    margin: 0;
+    color: var(--dim);
+    letter-spacing: 0.28em;
+    font-size: 13px;
+  }
+  h1 {
+    margin: 10px 0 0;
+    font-size: 34px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .lead {
+    margin: 8px 0 0;
+    max-width: 640px;
+    color: var(--dim);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 36px;
+    margin-top: 36px;
+  }
+  .nav button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-left: 3px solid transparent;
+    padding: 13px 14px;
+    letter-spacing: 0.18em;
+    font-size: 14px;
+    color: var(--dim);
+  }
+  .nav button[aria-current="true"] {
+    color: var(--ink);
+    border-left-color: var(--orange);
+    background: linear-gradient(90deg, var(--wash), transparent 82%);
+  }
+  .status { min-height: 1.4em; margin: 0 0 18px; }
+  .status.error { color: var(--danger); }
+  .status.ok { color: var(--teal); }
+  .slot, .row, .choice, .profile-pick, .quiet, .primary, .texty {
+    background: transparent;
+    border: 0;
+  }
+  .slot {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 16px 8px 16px 14px;
+    border-bottom: 1px solid var(--line);
+    border-left: 3px solid transparent;
+  }
+  .slot[aria-current="true"] {
+    border-left-color: var(--orange);
+    background: linear-gradient(90deg, var(--wash), transparent 70%);
+  }
+  .slot b, .row b { font-weight: 500; }
+  .meta { color: var(--faint); font-size: 14px; margin-top: 4px; overflow-wrap: anywhere; }
+  .badge {
+    letter-spacing: 0.14em;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .badge.modded { color: var(--orange); }
+  .badge.vanilla { color: var(--teal); }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .toggle {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 12px;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    padding: 14px 4px;
+  }
+  .row .mark {
+    letter-spacing: 0.16em;
+    font-size: 14px;
+    color: var(--faint);
+  }
+  .toggle[aria-pressed="true"] .mark { color: var(--orange); }
+  .row.locked { opacity: 0.55; }
+  .tiny {
+    display: flex;
+    gap: 8px;
+  }
+  .tiny button, .texty {
+    background: transparent;
+    color: var(--dim);
+    border: 0;
+    letter-spacing: 0.08em;
+    font-size: 13px;
+    padding: 6px 0;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .language { margin: 0 0 22px; }
+  .language .actions { margin-top: 8px; }
+  .language p { margin: 8px 0 0; }
+  .primary, .quiet {
+    border: 1px solid rgba(240, 161, 74, 0.75);
+    color: var(--orange-2);
+    letter-spacing: 0.14em;
+    font-size: 14px;
+    padding: 12px 16px;
+    background: transparent;
+  }
+  .quiet { border-color: var(--line); color: var(--dim); }
+  .primary:disabled, .quiet:disabled { opacity: 0.35; cursor: default; }
+  .line {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 8px 0 18px;
+  }
+  .line input, .stack input {
+    flex: 1;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 2px;
+    outline: none;
+  }
+  .line input:focus, .stack input:focus { border-bottom-color: var(--orange); }
+  .warn { color: var(--orange-2); }
+  .note { color: var(--dim); }
+  .split { display: grid; grid-template-columns: 240px 1fr; gap: 28px; }
+  .foot {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    padding: 36px 48px 22px;
+    background: linear-gradient(180deg, rgba(3, 5, 8, 0), #030508 36%);
+    color: var(--dim);
+    letter-spacing: 0.08em;
+  }
+  body.at-menu .foot {
+    background: none;
+    padding: 0 8vw 5vh;
+    letter-spacing: 0.18em;
+    font-size: 14px;
+  }
+  .veil {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    background: rgba(3, 5, 8, 0.62);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8vw;
+  }
+  .dialog {
+    position: relative;
+    width: min(880px, 100%);
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    background: transparent;
+    border: 0;
+    padding: 12px 8px 8px;
+  }
+  .corner { display: none; }
+  .corner.tl { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .corner.tr { top: -1px; right: -1px; border-left: 0; border-bottom: 0; }
+  .corner.bl { bottom: -1px; left: -1px; border-right: 0; border-top: 0; }
+  .corner.br { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+  .dialog h2 {
+    margin: 8px 0 28px;
+    font-size: clamp(28px, 3vw, 44px);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+  }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .choice {
+    text-align: left;
+    border: 0;
+    border-bottom: 1px solid rgba(231, 238, 242, 0.16);
+    padding: 8px 8px 22px;
+    min-height: 120px;
+    background: transparent;
+  }
+  .choice[aria-pressed="true"] { border-bottom-color: var(--orange); }
+  .choice strong {
+    display: block;
+    letter-spacing: 0.28em;
+    font-weight: 500;
+    font-size: 26px;
+    margin-bottom: 10px;
+  }
+  .choice span { color: var(--dim); }
+  .picks { margin-top: 16px; }
+  .profile-pick {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .profile-pick[aria-pressed="true"] { color: var(--orange-2); }
+  .check {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 0;
+    color: var(--dim);
+  }
+  textarea.join-code {
+    display: block;
+    width: 100%;
+    min-height: 96px;
+    margin: 12px 0;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    resize: vertical;
+  }
+  textarea.join-code:focus { outline: 1px solid var(--orange); }
+  h2.band {
+    margin: 28px 0 8px;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    font-weight: 500;
+    color: var(--dim);
+  }
+  .join-mod {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: start;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .update-box { margin: 0 0 14px 52px; }
+  a.page-link { color: var(--orange-2); }
+  .drop {
+    border: 1px dashed rgba(240, 161, 74, 0.45);
+    padding: 16px;
+    margin: 8px 0 18px;
+  }
+  .drop.hot { background: var(--wash); }
+  .file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  @media (max-width: 800px) {
+    .wrap { padding: 24px 16px 160px; }
+    body.at-menu .wrap { padding: 8vh 16px 18vh; }
+    .wordmark { font-size: 22px; letter-spacing: 0.2em; }
+    .title-menu button { font-size: 16px; letter-spacing: 0.18em; }
+    .layout, .split, .choices { grid-template-columns: 1fr; }
+    .foot { padding: 28px 16px 16px; }
+    body.at-menu .foot { letter-spacing: 0.04em; font-size: 12px; padding: 0 16px 20px; }
+  }
+</style>
+</head>
+<body class="at-menu">
+<div class="sky" aria-hidden="true">
+  <div class="stars"></div>
+  <div class="stars far"></div>
+  <div class="sun"></div>
+  <div class="moon"></div>
+  <div class="planet"></div>
+  <div class="haze"></div>
+</div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="wrap title-screen" id="app"></div>
+<p class="foot" id="foot"></p>
+<script>
+let model = null;
+let screen = "menu";
+let menuIndex = 0;
+let tab = "saves";
+let selectedSlot = 1;
+let profileId = null;
+let prompt = null;
+let promptJustOpened = false;
+let errorText = "";
+let flash = "";
+let modFilter = "";
+let launchDraft = null;
+let hovered = "";
+let sharedCode = "";
+let sharedMods = [];
+let sharedSlot = null;
+let joinDraft = "";
+let joinCode = "";
+let joinPlan = null;
+let joinAsk = null;
+let joinAskJustOpened = false;
+let installPath = "";
+let registerName = "";
+let registerDownload = "";
+let registerPage = "";
+let registerId = "";
+let updateId = "";
+let loaderPath = "";
+let confirmBox = null;
+let showLaunch = false;
+let vanillaHint = false;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function saveBySlot(slot) {
+  if (!model) return null;
+  return model.saves.find((item) => item.slot === slot) || null;
+}
+
+function chosenSave() {
+  return saveBySlot(selectedSlot);
+}
+
+function kindLabel(kind) {
+  if (kind === "modded") return "Modded";
+  if (kind === "vanilla") return "Vanilla";
+  if (kind === "unclassified") return "Unanswered";
+  return "Empty";
+}
+
+async function refresh() {
+  const res = await fetch("/api/state");
+  const data = await res.json();
+  model = data.state;
+  if (model.activeSlot) selectedSlot = model.activeSlot;
+  if (launchDraft === null) launchDraft = model.launchCommand || "";
+  render();
+}
+
+function applyResult(body, data) {
+  if (data.state) model = data.state;
+  if (!data.ok) {
+    errorText = data.error || "That did not work.";
+    flash = "";
+    vanillaHint = false;
+  } else {
+    errorText = "";
+    if (body.op === "deploy" || body.op === "launch" || body.op === "assignSave") {
+      flash = "Quit the game completely, then start it again. The game reads mods at startup.";
+    } else if (body.op === "importUnmanaged") {
+      flash = "Added to the library and taken out of the game folder. Turn it on for a modded save, then deploy.";
+    } else if (body.op === "install" || body.op === "upload" || body.op === "downloadRegistered") {
+      const name = data.result && data.result.name ? data.result.name : "The mod";
+      flash = name + " is in the loader library on this computer. Turn it on for a modded save, then deploy.";
+      installPath = "";
+    } else if (body.op === "registerMod") {
+      flash = "Saved the link. This loader does not host the file.";
+      registerName = "";
+      registerDownload = "";
+      registerPage = "";
+      registerId = "";
+    } else if (body.op === "createJoinSave") {
+      flash = "That save has the same mods turned on. Deploy it, quit the game, then join.";
+    } else if (body.op === "updateLoader") {
+      const version = data.result && data.result.version ? data.result.version : "";
+      flash = "Loader files are now version " + version + ". Open NMS mod loader again if this page does not come back on its own.";
+      loaderPath = "";
+    } else if (body.op === "setLanguage") {
+      flash = "Deploy, then quit the game and start it again.";
+    } else if (body.op === "selectSave" && vanillaHint) {
+      flash = "This save loads no mods. Deploy it, quit the game, then join.";
+    } else {
+      flash = "";
+    }
+    vanillaHint = false;
+    if (body.op === "shareJoin" && data.result) {
+      sharedCode = data.result.code || "";
+      sharedMods = data.result.mods || [];
+      sharedSlot = body.slot;
+    }
+    if (body.op === "readJoin" && data.result) {
+      joinCode = (body.code || "").trim();
+      joinPlan = data.result;
+    }
+    if ((body.op === "createJoinSave" || body.op === "alignJoinSave") && data.result) {
+      joinPlan = data.result;
+    }
+    if (body.op === "createJoinSave") joinAsk = null;
+    if (body.op === "assignSave") {
+      prompt = null;
+      selectedSlot = body.slot;
+      screen = "page";
+      tab = "saves";
+    }
+    if (body.op === "selectSave") selectedSlot = body.slot;
+    if (body.op === "setLaunchCommand") {
+      launchDraft = null;
+      showLaunch = false;
+    }
+    if (data.result && data.result.id && (body.op === "createProfile" || body.op === "duplicateProfile")) {
+      profileId = data.result.id;
+    }
+    if (model && model.activeSlot) selectedSlot = model.activeSlot;
+  }
+  render();
+}
+
+async function post(body) {
+  const res = await fetch("/api/action", {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "X-Horizon-Loader": "1"},
+    body: JSON.stringify(body)
+  });
+  applyResult(body, await res.json());
+}
+
+async function uploadZip(file) {
+  if (!file || !/\.zip$/i.test(file.name)) {
+    errorText = "Choose a zip you already downloaded.";
+    flash = "";
+    render();
+    return;
+  }
+  const res = await fetch("/api/upload", {
+    method: "POST",
+    headers: {"X-Horizon-Loader": "1", "X-Horizon-Filename": file.name},
+    body: file
+  });
+  applyResult({op: "upload"}, await res.json());
+}
+
+async function uploadLoaderZip(file) {
+  if (!file || !/\.zip$/i.test(file.name)) {
+    errorText = "Choose a loader zip you already have.";
+    flash = "";
+    render();
+    return;
+  }
+  const res = await fetch("/api/upload", {
+    method: "POST",
+    headers: {"X-Horizon-Loader": "1", "X-Horizon-Filename": file.name, "X-Horizon-Role": "loader-update"},
+    body: file
+  });
+  applyResult({op: "updateLoader"}, await res.json());
+}
+
+function modName(id) {
+  const mod = model.mods.find((item) => item.id === id);
+  return mod ? mod.name : id;
+}
+
+function loadSummary(save) {
+  if (!save || save.kind === "empty" || save.kind === "unclassified") return "";
+  if (save.kind === "vanilla" || !(save.mods || []).length) {
+    return "This save loads no mods. You can join a vanilla game, including one with no mod loader.";
+  }
+  return "This save loads " + save.mods.map(modName).join(", then ") + ". Installed mods that are off stay out of the game.";
+}
+
+function noModSave() {
+  return model.saves.find((save) => save.kind === "vanilla" || (save.kind === "modded" && !(save.mods || []).length));
+}
+
+function joinVanilla() {
+  const found = noModSave();
+  if (found) {
+    vanillaHint = true;
+    selectedSlot = found.slot;
+    screen = "page";
+    tab = "saves";
+    post({op: "selectSave", slot: found.slot});
+    return;
+  }
+  const empty = model.saves.find((save) => save.kind === "empty");
+  openPrompt(empty ? empty.slot : selectedSlot, "vanilla");
+}
+
+function askConfirm(spec) {
+  confirmBox = spec;
+  errorText = "";
+  render();
+}
+
+function openPrompt(slot, presetKind) {
+  const save = saveBySlot(slot);
+  selectedSlot = slot;
+  prompt = {
+    slot: slot,
+    kind: presetKind || "",
+    name: save && save.name ? save.name : ("Save " + slot),
+    mode: "",
+    profileId: "",
+    profileName: "",
+    checked: []
+  };
+  promptJustOpened = true;
+  post({op: "selectSave", slot: slot});
+}
+
+function promptValid() {
+  if (!prompt) return false;
+  const name = prompt.name.trim();
+  if (!name || name.length > 48) return false;
+  if (prompt.kind === "vanilla") return true;
+  if (prompt.kind !== "modded") return false;
+  if (prompt.mode === "keep") return true;
+  if (prompt.mode === "new") {
+    const profileName = prompt.profileName.trim();
+    return profileName.length > 0 && profileName.length <= 48;
+  }
+  if (prompt.mode === "profile") return !!prompt.profileId;
+  return false;
+}
+
+function confirmPrompt() {
+  if (!promptValid()) return;
+  const body = {op: "assignSave", slot: prompt.slot, kind: prompt.kind, name: prompt.name.trim()};
+  if (prompt.kind === "modded") {
+    if (prompt.mode === "keep") body.keep = true;
+    else if (prompt.mode === "new") {
+      body.newProfileName = prompt.profileName.trim();
+      body.mods = prompt.checked.slice();
+    } else body.profileId = prompt.profileId;
+  }
+  post(body);
+}
+
+function orderedMods(enabledIds) {
+  const byId = new Map(model.mods.map((mod) => [mod.id, mod]));
+  const rows = [];
+  enabledIds.forEach((id) => {
+    if (byId.has(id)) rows.push({mod: byId.get(id), on: true});
+  });
+  const enabled = new Set(enabledIds);
+  model.mods.forEach((mod) => {
+    if (!enabled.has(mod.id)) rows.push({mod: mod, on: false});
+  });
+  const query = tab === "mods" ? modFilter.trim().toLowerCase() : "";
+  if (!query) return rows;
+  return rows.filter((row) => {
+    const haystack = [row.mod.name, row.mod.id, row.mod.author || "", row.mod.description || ""].join(" ").toLowerCase();
+    return haystack.indexOf(query) !== -1;
+  });
+}
+
+function renderMods(enabledIds, locked, onToggle, onMove, onRemove) {
+  const list = el("div");
+  const rows = orderedMods(enabledIds);
+  if (!model.mods.length) {
+    list.appendChild(el("p", "note", "No mods are installed yet."));
+    return list;
+  }
+  if (!rows.length) {
+    list.appendChild(el("p", "note", "No mod matches that filter."));
+    return list;
+  }
+  const enabled = enabledIds.filter((id) => model.mods.some((mod) => mod.id === id));
+  rows.forEach((row) => {
+    const line = el("div", "row" + (locked ? " locked" : ""));
+    const button = el("button", "toggle");
+    button.type = "button";
+    button.setAttribute("aria-pressed", row.on ? "true" : "false");
+    const mark = el("span", "mark", row.on ? "ON" : "OFF");
+    const text = el("span");
+    text.appendChild(el("b", null, row.mod.name));
+    const bits = [];
+    if (row.mod.version && row.mod.version !== "0") bits.push(row.mod.version);
+    if (row.mod.author) bits.push(row.mod.author);
+    const needs = (row.mod.depends || []).map(modName);
+    if (needs.length) bits.push("Needs " + needs.join(", "));
+    const fights = (row.mod.conflicts || []).map(modName);
+    if (fights.length) bits.push("Conflicts with " + fights.join(", "));
+    if (bits.length) text.appendChild(el("div", "meta", bits.join(" · ")));
+    if (row.mod.description) text.appendChild(el("div", "meta", row.mod.description));
+    button.appendChild(mark);
+    button.appendChild(text);
+    button.addEventListener("click", () => onToggle(row.mod, !row.on));
+    line.appendChild(button);
+    const side = el("span", "tiny");
+    if (row.on && !locked) {
+      const index = enabled.indexOf(row.mod.id);
+      if (index > 0) {
+        const earlier = el("button", null, "Earlier");
+        earlier.type = "button";
+        earlier.addEventListener("click", () => onMove(row.mod.id, -1));
+        side.appendChild(earlier);
+      }
+      if (index >= 0 && index < enabled.length - 1) {
+        const later = el("button", null, "Later");
+        later.type = "button";
+        later.addEventListener("click", () => onMove(row.mod.id, 1));
+        side.appendChild(later);
+      }
+    }
+    const href = safeLink(row.mod.page, false);
+    if (href) {
+      const link = el("a", "page-link", "Mod page");
+      link.href = href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      side.appendChild(link);
+    }
+    const update = el("button", null, "Update");
+    update.type = "button";
+    update.addEventListener("click", () => {
+      updateId = updateId === row.mod.id ? "" : row.mod.id;
+      render();
+    });
+    side.appendChild(update);
+    if (onRemove) {
+      const remove = el("button", null, "Remove");
+      remove.type = "button";
+      remove.addEventListener("click", () => onRemove(row.mod));
+      side.appendChild(remove);
+    }
+    line.appendChild(side);
+    line.addEventListener("mouseenter", () => {
+      const foot = document.getElementById("foot");
+      if (foot) foot.textContent = row.mod.description || (row.mod.name + " has no description.");
+    });
+    list.appendChild(line);
+    if (updateId === row.mod.id) list.appendChild(renderVersionPanel(row.mod));
+  });
+  return list;
+}
+
+function renderVersionPanel(mod) {
+  const box = el("div", "update-box");
+  const versions = mod.versions || [];
+  const current = versions.find((item) => item.current);
+  box.appendChild(el("p", "note", "Current version: " + ((current && current.version) || mod.version || "0")));
+  const past = versions.filter((item) => !item.current);
+  if (!past.length) {
+    box.appendChild(el("p", "meta", "No older copy is kept. Install a different version of this mod and this one stays in the list."));
+  }
+  past.forEach((item) => {
+    const line = el("div", "line");
+    line.appendChild(el("span", null, item.version));
+    const use = el("button", "texty", "Make current");
+    use.type = "button";
+    use.addEventListener("click", () => post({op: "useVersion", modId: mod.id, version: item.version}));
+    const drop = el("button", "texty", "Remove this copy");
+    drop.type = "button";
+    drop.addEventListener("click", () => askConfirm({
+      title: "Remove " + item.version + "?",
+      body: "The current version stays installed.",
+      label: "Remove this copy",
+      run: () => post({op: "dropVersion", modId: mod.id, version: item.version})
+    }));
+    line.appendChild(use);
+    line.appendChild(drop);
+    box.appendChild(line);
+  });
+  box.appendChild(el("p", "meta", "Installing the same version replaces its files. Installing a different version keeps the copy you have now."));
+  return box;
+}
+
+function renderWarnings(save) {
+  const box = el("div");
+  (save.errors || []).forEach((line) => box.appendChild(el("p", "warn", line)));
+  (save.warnings || []).forEach((line) => box.appendChild(el("p", "note", line)));
+  return box;
+}
+
+function renderLanguage(compact) {
+  const box = el("div", "language");
+  const current = model.language === "hebrew" ? "hebrew" : "english";
+  const row = el("div", "actions");
+  [["english", "English", "lang-english"], ["hebrew", "Hebrew", "lang-hebrew"]].forEach((item) => {
+    const button = el("button", item[0] === current ? "primary" : "quiet", item[1]);
+    button.type = "button";
+    button.id = item[2];
+    button.setAttribute("aria-pressed", item[0] === current ? "true" : "false");
+    button.addEventListener("click", () => {
+      if (item[0] !== current) post({op: "setLanguage", language: item[0]});
+    });
+    row.appendChild(button);
+  });
+  box.appendChild(row);
+  if (!compact) {
+    box.appendChild(el("p", "note", "Hebrew is its own setting. English keeps the game's English words. The game's language menu stays on English, because that menu has no Hebrew line. Choose Hebrew, deploy, quit the game, and start it again. Choosing Hebrew also deploys the Hebrew mod for that save. It covers the game text and the story, dragon, kobold, and weapon lines this project ships. A mod that only changes numbers has no sentences to translate. A new sentence is translated on the next deploy when this computer can reach the translator."));
+  }
+  return box;
+}
+
+function renderSaves(panel) {
+  panel.appendChild(el("h1", null, "Saves"));
+  panel.appendChild(el("p", "lead", "A new save asks if it is vanilla or modded. Only the mods turned on for that save load, and only after you deploy and start the game again."));
+  const summary = loadSummary(chosenSave());
+  if (summary) panel.appendChild(el("p", "note", summary));
+  if (model.unmanaged && model.unmanaged.length) {
+    panel.appendChild(el("p", "warn", "A folder in the game mods directory was not installed here. It loads for every save, including vanilla, until you add it to the library on the Mods page."));
+  }
+  if (model.saveError) panel.appendChild(el("p", "warn", model.saveError));
+  model.saves.forEach((save) => {
+    const button = el("button", "slot");
+    button.type = "button";
+    if (save.slot === selectedSlot) button.setAttribute("aria-current", "true");
+    const title = el("div");
+    const named = save.name && save.kind !== "empty";
+    title.appendChild(el("b", null, named ? ("Slot " + save.slot + "  " + save.name) : ("Slot " + save.slot)));
+    if (save.kind === "modded" || save.kind === "vanilla" || save.kind === "unclassified") {
+      const badge = el("span", "badge " + (save.kind === "modded" || save.kind === "vanilla" ? save.kind : ""));
+      badge.textContent = "   " + kindLabel(save.kind);
+      title.appendChild(badge);
+    }
+    button.appendChild(title);
+    let detail = save.present ? ("Files: " + save.files.join(", ")) : "No save file yet.";
+    if (save.kind === "modded") {
+      const origin = save.profileName ? (save.drifted ? ("Edited after " + save.profileName) : save.profileName) : "Custom";
+      detail = origin + " · " + (save.mods.length ? save.mods.map(modName).join(", ") : "no mods") + " · " + detail;
+    }
+    button.appendChild(el("div", "meta", detail));
+    button.addEventListener("click", () => {
+      selectedSlot = save.slot;
+      post({op: "selectSave", slot: save.slot});
+    });
+    panel.appendChild(button);
+  });
+  const actions = el("div", "actions");
+  const make = el("button", "primary", "New save");
+  make.type = "button";
+  make.addEventListener("click", () => openPrompt(selectedSlot));
+  actions.appendChild(make);
+  const plain = el("button", "quiet", "Join a vanilla game");
+  plain.type = "button";
+  plain.addEventListener("click", joinVanilla);
+  actions.appendChild(plain);
+  const change = el("button", "quiet", "Vanilla or modded");
+  change.type = "button";
+  change.addEventListener("click", () => openPrompt(selectedSlot));
+  actions.appendChild(change);
+  panel.appendChild(actions);
+  panel.appendChild(deployBar());
+}
+
+function renderInstaller(panel) {
+  panel.appendChild(el("h2", "band", "ADD A MOD"));
+  panel.appendChild(el("p", "note", "Install a zip you already downloaded. A different version of a mod you already have is kept, and Update lets you choose which copy is current. This page does not host mods. A friend gets a link, not a copy from here."));
+  const drop = el("div", "drop");
+  drop.appendChild(el("p", "note", "Drop a zip here, or choose a file."));
+  const pick = el("button", "quiet", "Choose zip");
+  pick.type = "button";
+  const file = el("input", "file-input");
+  file.type = "file";
+  file.accept = ".zip,application/zip";
+  file.setAttribute("aria-label", "Zip you already downloaded");
+  file.addEventListener("change", () => {
+    const chosen = file.files && file.files[0];
+    if (chosen) uploadZip(chosen);
+    file.value = "";
+  });
+  pick.addEventListener("click", () => file.click());
+  drop.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    drop.classList.add("hot");
+  });
+  drop.addEventListener("dragleave", () => drop.classList.remove("hot"));
+  drop.addEventListener("drop", (event) => {
+    event.preventDefault();
+    drop.classList.remove("hot");
+    const chosen = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+    if (chosen) uploadZip(chosen);
+  });
+  drop.appendChild(pick);
+  drop.appendChild(file);
+  panel.appendChild(drop);
+  const line = el("div", "line");
+  const path = el("input");
+  path.id = "install-path";
+  path.placeholder = "Path to a mod folder or zip on this computer";
+  path.value = installPath;
+  path.addEventListener("input", () => { installPath = path.value; });
+  const go = el("button", "quiet", "Install");
+  go.type = "button";
+  go.addEventListener("click", () => {
+    const value = (path.value || "").trim();
+    if (!value) {
+      errorText = "Type the path of a mod folder or zip on this computer.";
+      render();
+      return;
+    }
+    post({op: "install", path: value});
+  });
+  line.appendChild(path);
+  line.appendChild(go);
+  panel.appendChild(line);
+}
+
+function renderCatalog(panel) {
+  panel.appendChild(el("h2", "band", "REGISTERED MODS"));
+  panel.appendChild(el("p", "note", "Null Horizon, Dragons are cool, and Hebrew are separate game mods. This loader is not one of them. Nothing here is hosted by this loader. Steam has no Workshop for No Man's Sky, so there is nothing to subscribe to on Steam. The Steam, GOG, and Xbox PC copies read loose folders from GAMEDATA/MODS. The Mac Steam build cannot load mods. Do not use PCBANKS/MODS. A mod last changed before 29 January 2025 will not load on the current game. Quit the game fully after you change mods. If the load order looks stale, delete Binaries/SETTINGS/GCMODSETTINGS.MXML and let the game recreate it."));
+  if (model.libraryDir) panel.appendChild(el("p", "meta", "Library: " + model.libraryDir));
+  const groups = [
+    ["mod", "GAME MODS", "These are loose files the game reads from GAMEDATA/MODS when it starts. This loader copies an enabled one there only when you deploy a save. Nexus does not give a stable zip address, so open the page, download it yourself, and install that zip."],
+    ["plugin", "PLUGINS AND VR RUNTIMES", "These add or replace files under Binaries. They do not belong in GAMEDATA/MODS, and this loader will not put them in the library."],
+    ["tool", "TOOLS", "These run outside the game. Do not put them in GAMEDATA/MODS."]
+  ];
+  const rows = model.registered || [];
+  groups.forEach(([kind, title, blurb]) => {
+    const mine = rows.filter((mod) => (mod.kind || "mod") === kind);
+    if (!mine.length) return;
+    panel.appendChild(el("h2", "band", title));
+    panel.appendChild(el("p", "note", blurb));
+    mine.forEach((mod) => panel.appendChild(catalogRow(mod)));
+  });
+  const form = el("div");
+  form.appendChild(el("p", "note", "Register a link for a mod. The file stays on the site you name. This page only saves the link, then can download that zip into the library."));
+  const name = el("input");
+  name.id = "register-name";
+  name.placeholder = "Mod name";
+  name.maxLength = 48;
+  name.value = registerName;
+  name.addEventListener("input", () => { registerName = name.value; });
+  const download = el("input");
+  download.id = "register-download";
+  download.placeholder = "https zip link, if there is one";
+  download.value = registerDownload;
+  download.addEventListener("input", () => { registerDownload = download.value; });
+  const page = el("input");
+  page.id = "register-page";
+  page.placeholder = "Mod page link";
+  page.value = registerPage;
+  page.addEventListener("input", () => { registerPage = page.value; });
+  [name, download, page].forEach((input) => {
+    const line = el("div", "line");
+    line.appendChild(input);
+    form.appendChild(line);
+  });
+  const save = el("button", "quiet", "Save link");
+  save.type = "button";
+  save.addEventListener("click", () => post({
+    op: "registerMod",
+    name: registerName.trim(),
+    download: registerDownload.trim(),
+    page: registerPage.trim(),
+    modId: registerId
+  }));
+  form.appendChild(save);
+  panel.appendChild(form);
+}
+
+function catalogRow(mod) {
+  const row = el("div", "join-mod");
+  const title = el("div");
+  title.appendChild(el("b", null, mod.name));
+  if (mod.description) title.appendChild(el("div", "meta", mod.description));
+  if (mod.version) {
+    let versionLine = "Page version: " + mod.version;
+    if (mod.installed && mod.installedVersion && mod.installedVersion !== mod.version) {
+      versionLine = "Your copy is " + mod.installedVersion + ". The page lists " + mod.version + ".";
+    } else if (mod.installed && mod.installedVersion) {
+      versionLine = "Your copy matches page version " + mod.version + ".";
+    }
+    title.appendChild(el("div", "meta", versionLine));
+  }
+  if (mod.where) title.appendChild(el("div", "meta", "Where: " + mod.where));
+  if (mod.run) title.appendChild(el("div", "meta", "How: " + mod.run));
+  if (mod.notes) title.appendChild(el("div", "meta", "Note: " + mod.notes));
+  const gameMod = (mod.kind || "mod") === "mod";
+  const state = !gameMod
+    ? "Not installed by this loader"
+    : (mod.installed ? "In the library" : (mod.download ? "Zip link registered" : "No download link yet"));
+  title.appendChild(el("div", "meta", state));
+  row.appendChild(title);
+  const actions = el("div", "tiny");
+  if (gameMod && mod.download && !mod.installed) {
+    const button = el("button", "texty", "Download into library");
+    button.type = "button";
+    button.addEventListener("click", () => post({op: "downloadRegistered", modId: mod.id}));
+    actions.appendChild(button);
+  }
+  if (safeLink(mod.page, false)) {
+    const link = el("a", "page-link", "Open the mod page");
+    link.href = mod.page;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    actions.appendChild(link);
+  }
+  if (gameMod && !mod.download) {
+    const add = el("button", "texty", "Add a link");
+    add.type = "button";
+    add.addEventListener("click", () => {
+      registerName = mod.name;
+      registerId = mod.id;
+      registerDownload = "";
+      registerPage = mod.page || "";
+      render();
+    });
+    actions.appendChild(add);
+  }
+  row.appendChild(actions);
+  return row;
+}
+
+function renderSelfUpdate(panel) {
+  panel.appendChild(el("h2", "band", "THIS LOADER"));
+  panel.appendChild(el("p", "note", "This loader is version " + (model.loaderVersion || "0") + ". Update the loader from a zip you already have. That replaces this program and leaves the library and the saves alone."));
+  const file = el("input");
+  file.type = "file";
+  file.accept = ".zip,application/zip";
+  file.id = "loader-zip";
+  file.style.display = "none";
+  file.addEventListener("change", () => {
+    const chosen = file.files && file.files[0];
+    if (chosen) uploadLoaderZip(chosen);
+  });
+  const pick = el("button", "quiet", "Choose loader zip");
+  pick.type = "button";
+  pick.addEventListener("click", () => file.click());
+  const path = el("input");
+  path.id = "loader-path";
+  path.placeholder = "Path to a loader zip on this computer";
+  path.value = loaderPath;
+  path.addEventListener("input", () => { loaderPath = path.value; });
+  const line = el("div", "line");
+  line.appendChild(path);
+  const go = el("button", "texty", "Update the loader");
+  go.type = "button";
+  go.addEventListener("click", () => post({op: "updateLoader", path: loaderPath.trim()}));
+  const actions = el("div", "actions");
+  actions.appendChild(pick);
+  actions.appendChild(go);
+  panel.appendChild(line);
+  panel.appendChild(actions);
+  panel.appendChild(file);
+}
+
+function renderModPage(panel) {
+  const save = chosenSave();
+  panel.appendChild(el("h1", null, "Mods"));
+  panel.appendChild(el("p", "lead", "ON is what this save loads. A mod can be installed and still off."));
+  renderSelfUpdate(panel);
+  renderInstaller(panel);
+  renderCatalog(panel);
+  if (!save) {
+    panel.appendChild(el("p", "note", "Select a save."));
+    return;
+  }
+  panel.appendChild(el("p", "note", "Slot " + save.slot + (save.name ? (" · " + save.name) : "") + " · " + kindLabel(save.kind)));
+  if (save.kind === "empty" || save.kind === "unclassified") {
+    const open = el("button", "primary", save.kind === "empty" ? "New save" : "Choose vanilla or modded");
+    open.type = "button";
+    open.addEventListener("click", () => openPrompt(save.slot));
+    const actions = el("div", "actions");
+    actions.appendChild(open);
+    panel.appendChild(actions);
+    return;
+  }
+  const filter = el("div", "line");
+  const input = el("input");
+  input.id = "mod-filter";
+  input.placeholder = "Filter mods";
+  input.value = modFilter;
+  input.addEventListener("input", () => {
+    modFilter = input.value;
+    render();
+  });
+  filter.appendChild(input);
+  panel.appendChild(filter);
+  const locked = save.kind !== "modded";
+  panel.appendChild(renderMods(save.mods, locked, (mod, enabled) => {
+    if (locked) {
+      errorText = "This save is vanilla, so its mods stay off.";
+      flash = "";
+      render();
+      return;
+    }
+    post({op: "setSaveMod", slot: save.slot, modId: mod.id, enabled: enabled});
+  }, (modId, direction) => {
+    post({op: "moveSaveMod", slot: save.slot, modId: modId, direction: direction});
+  }, (mod) => {
+    askConfirm({
+      title: "Remove " + mod.name + "?",
+      body: "It leaves this computer's library and turns off on every save.",
+      label: "Remove",
+      run: () => post({op: "remove", modId: mod.id})
+    });
+  }));
+  panel.appendChild(renderWarnings(save));
+  if (!locked) {
+    const bulk = el("div", "actions");
+    const all = el("button", "quiet", "Turn all on");
+    all.type = "button";
+    all.addEventListener("click", () => post({op: "enableAll", slot: save.slot}));
+    const none = el("button", "quiet", "Turn all off");
+    none.type = "button";
+    none.addEventListener("click", () => post({op: "disableAll", slot: save.slot}));
+    bulk.appendChild(all);
+    bulk.appendChild(none);
+    panel.appendChild(bulk);
+  }
+  if (model.unmanaged && model.unmanaged.length) {
+    panel.appendChild(el("p", "warn", "These are in the game mods folder and were not installed by the loader. They load for every save, including vanilla, until you add the folders to the library."));
+    model.unmanaged.forEach((item) => {
+      const line = el("div", "line");
+      line.appendChild(el("span", null, item.name));
+      if (item.folder) {
+        const add = el("button", "texty", "Add to library");
+        add.type = "button";
+        add.addEventListener("click", () => post({op: "importUnmanaged", folder: item.name}));
+        line.appendChild(add);
+      } else {
+        line.appendChild(el("span", "meta", "This file stays in the game folder."));
+      }
+      panel.appendChild(line);
+    });
+  }
+  panel.appendChild(deployBar());
+}
+
+function renderProfiles(panel) {
+  panel.appendChild(el("h1", null, "Profiles"));
+  panel.appendChild(el("p", "lead", "A profile is a list you can copy onto a new modded save. Editing a profile does not change saves you already made."));
+  const create = el("div", "line");
+  const name = el("input");
+  name.id = "new-profile";
+  name.placeholder = "New profile name";
+  name.maxLength = 48;
+  const add = el("button", "quiet", "Create");
+  add.type = "button";
+  add.addEventListener("click", () => {
+    const value = name.value.trim();
+    if (!value) {
+      errorText = "Use a profile name up to 48 characters.";
+      render();
+      return;
+    }
+    post({op: "createProfile", name: value, mods: []});
+  });
+  create.appendChild(name);
+  create.appendChild(add);
+  panel.appendChild(create);
+  if (!model.profiles.length) {
+    panel.appendChild(el("p", "note", "No profiles yet. Create one, turn its mods on, then pick it when you make a modded save."));
+    return;
+  }
+  if (!profileId || !model.profiles.some((item) => item.id === profileId)) {
+    profileId = model.profiles[0].id;
+  }
+  const split = el("div", "split");
+  const list = el("div");
+  model.profiles.forEach((profile) => {
+    const button = el("button", "slot");
+    button.type = "button";
+    if (profile.id === profileId) button.setAttribute("aria-current", "true");
+    button.appendChild(el("b", null, profile.name));
+    button.appendChild(el("div", "meta", profile.mods.length ? profile.mods.map(modName).join(", ") : "No mods"));
+    button.addEventListener("click", () => {
+      profileId = profile.id;
+      render();
+    });
+    list.appendChild(button);
+  });
+  split.appendChild(list);
+  const profile = model.profiles.find((item) => item.id === profileId);
+  const detail = el("div");
+  const rename = el("div", "line");
+  const renameInput = el("input");
+  renameInput.id = "rename-profile";
+  renameInput.value = profile.name;
+  renameInput.maxLength = 48;
+  const renameButton = el("button", "quiet", "Rename");
+  renameButton.type = "button";
+  renameButton.addEventListener("click", () => post({op: "renameProfile", profileId: profile.id, name: renameInput.value}));
+  rename.appendChild(renameInput);
+  rename.appendChild(renameButton);
+  detail.appendChild(rename);
+  detail.appendChild(renderMods(profile.mods, false, (mod, enabled) => {
+    post({op: "setProfileMod", profileId: profile.id, modId: mod.id, enabled: enabled});
+  }, (modId, direction) => {
+    post({op: "moveProfileMod", profileId: profile.id, modId: modId, direction: direction});
+  }));
+  (profile.errors || []).forEach((line) => detail.appendChild(el("p", "warn", line)));
+  (profile.warnings || []).forEach((line) => detail.appendChild(el("p", "note", line)));
+  const actions = el("div", "actions");
+  const use = el("button", "primary", "Use on this save");
+  use.type = "button";
+  const save = chosenSave();
+  use.disabled = !save || save.kind !== "modded";
+  use.addEventListener("click", () => post({op: "applyProfile", slot: selectedSlot, profileId: profile.id}));
+  const copy = el("button", "quiet", "Duplicate");
+  copy.type = "button";
+  copy.addEventListener("click", () => post({op: "duplicateProfile", profileId: profile.id}));
+  const drop = el("button", "quiet", "Delete");
+  drop.type = "button";
+  drop.addEventListener("click", () => askConfirm({
+    title: "Delete " + profile.name + "?",
+    body: "Saves that already copied this profile keep their own mods.",
+    label: "Delete",
+    run: () => post({op: "deleteProfile", profileId: profile.id})
+  }));
+  actions.appendChild(use);
+  actions.appendChild(copy);
+  actions.appendChild(drop);
+  detail.appendChild(actions);
+  if (!save || save.kind !== "modded") {
+    detail.appendChild(el("p", "note", "Use on this save copies the profile onto the selected modded save."));
+  }
+  split.appendChild(detail);
+  panel.appendChild(split);
+}
+
+function deployBar() {
+  const box = el("div");
+  const save = chosenSave();
+  const ready = !!(model.gameDir && save && (save.kind === "vanilla" || save.kind === "modded"));
+  if (model.needsDeploy && save && save.slot === model.activeSlot) {
+    box.appendChild(el("p", "warn", "The game folder does not match this save yet."));
+  }
+  if (!model.gameDir) box.appendChild(el("p", "note", "The game folder is not set. Start the loader with --game."));
+  const actions = el("div", "actions");
+  let deployText = "Deploy this save";
+  if (save && (save.kind === "vanilla" || (save.kind === "modded" && !(save.mods || []).length))) deployText = "Deploy with no mods";
+  else if (save && save.kind === "modded") deployText = "Deploy " + save.mods.length + (save.mods.length === 1 ? " mod" : " mods");
+  const deploy = el("button", model.needsDeploy ? "primary" : "quiet", deployText);
+  deploy.type = "button";
+  deploy.disabled = !ready;
+  deploy.addEventListener("click", () => post({op: "deploy", slot: selectedSlot}));
+  const launch = el("button", "quiet", "Deploy and launch");
+  launch.type = "button";
+  launch.disabled = !ready;
+  launch.addEventListener("click", () => post({op: "launch", slot: selectedSlot}));
+  actions.appendChild(deploy);
+  actions.appendChild(launch);
+  box.appendChild(actions);
+  const toggle = el("button", "texty", showLaunch ? "Hide launch command" : "Change how the game starts");
+  toggle.type = "button";
+  toggle.addEventListener("click", () => { showLaunch = !showLaunch; render(); });
+  box.appendChild(toggle);
+  if (!showLaunch) return box;
+  const command = el("div", "line");
+  const input = el("input");
+  input.id = "launch-command";
+  input.value = launchDraft == null ? (model.launchCommand || "") : launchDraft;
+  input.addEventListener("input", () => { launchDraft = input.value; });
+  const saveCommand = el("button", "texty", "Save launch command");
+  saveCommand.type = "button";
+  saveCommand.addEventListener("click", () => post({op: "setLaunchCommand", command: input.value}));
+  command.appendChild(input);
+  command.appendChild(saveCommand);
+  box.appendChild(command);
+  return box;
+}
+
+function renderPrompt() {
+  const veil = el("div", "veil");
+  const dialog = el("div", "dialog");
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-labelledby", "prompt-title");
+  ["tl", "tr", "bl", "br"].forEach((name) => dialog.appendChild(el("span", "corner " + name)));
+  dialog.appendChild(el("p", "kicker", "Slot " + prompt.slot));
+  const title = el("h2", null, "Is this a modded save?");
+  title.id = "prompt-title";
+  dialog.appendChild(title);
+  if (errorText) dialog.appendChild(el("p", "status error", errorText));
+  const nameLine = el("div", "line");
+  nameLine.appendChild(el("span", "meta", "Name"));
+  const name = el("input");
+  name.id = "save-name";
+  name.maxLength = 48;
+  name.value = prompt.name;
+  name.setAttribute("aria-label", "Save name");
+  name.addEventListener("input", () => {
+    prompt.name = name.value;
+    const confirmButton = document.getElementById("prompt-confirm");
+    if (confirmButton) confirmButton.disabled = !promptValid();
+  });
+  nameLine.appendChild(name);
+  dialog.appendChild(nameLine);
+  const choices = el("div", "choices");
+  const vanilla = el("button", "choice");
+  vanilla.type = "button";
+  vanilla.id = "choice-vanilla";
+  vanilla.setAttribute("aria-pressed", prompt.kind === "vanilla" ? "true" : "false");
+  vanilla.appendChild(el("strong", null, "VANILLA"));
+  vanilla.appendChild(el("span", null, "This save uses the game as it is. Mods stay off."));
+  vanilla.addEventListener("click", () => { prompt.kind = "vanilla"; prompt.mode = ""; render(); });
+  const modded = el("button", "choice");
+  modded.type = "button";
+  modded.id = "choice-modded";
+  modded.setAttribute("aria-pressed", prompt.kind === "modded" ? "true" : "false");
+  modded.appendChild(el("strong", null, "MODDED"));
+  modded.appendChild(el("span", null, "Pick a profile. This save turns on only the mods in that profile."));
+  modded.addEventListener("click", () => { prompt.kind = "modded"; render(); });
+  choices.appendChild(vanilla);
+  choices.appendChild(modded);
+  dialog.appendChild(choices);
+  if (prompt.kind === "modded") {
+    const picks = el("div", "picks");
+    const save = saveBySlot(prompt.slot);
+    const canKeep = !!(save && (save.kind === "modded" || (save.mods && save.mods.length)));
+    if (canKeep) {
+      const keep = el("button", "profile-pick", "Keep this save's mods");
+      keep.type = "button";
+      keep.setAttribute("aria-pressed", prompt.mode === "keep" ? "true" : "false");
+      keep.addEventListener("click", () => { prompt.mode = "keep"; render(); });
+      picks.appendChild(keep);
+    }
+    model.profiles.forEach((profile) => {
+      const button = el("button", "profile-pick", profile.name);
+      button.type = "button";
+      button.setAttribute("aria-pressed", prompt.mode === "profile" && prompt.profileId === profile.id ? "true" : "false");
+      button.addEventListener("click", () => {
+        prompt.mode = "profile";
+        prompt.profileId = profile.id;
+        render();
+      });
+      picks.appendChild(button);
+    });
+    const create = el("button", "profile-pick", "New profile");
+    create.type = "button";
+    create.setAttribute("aria-pressed", prompt.mode === "new" ? "true" : "false");
+    create.addEventListener("click", () => { prompt.mode = "new"; render(); });
+    picks.appendChild(create);
+    if (prompt.mode === "new") {
+      const profileName = el("input");
+      profileName.id = "profile-name";
+      profileName.maxLength = 48;
+      profileName.placeholder = "Profile name";
+      profileName.value = prompt.profileName;
+      profileName.setAttribute("aria-label", "Profile name");
+      profileName.addEventListener("input", () => {
+        prompt.profileName = profileName.value;
+        const confirmButton = document.getElementById("prompt-confirm");
+        if (confirmButton) confirmButton.disabled = !promptValid();
+      });
+      const wrap = el("div", "line");
+      wrap.appendChild(profileName);
+      picks.appendChild(wrap);
+      if (!model.mods.length) {
+        picks.appendChild(el("p", "note", "No mods are installed yet. You can turn them on later for this save."));
+      }
+      model.mods.forEach((mod) => {
+        const label = el("label", "check");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = prompt.checked.indexOf(mod.id) !== -1;
+        box.addEventListener("change", () => {
+          if (box.checked) {
+            if (prompt.checked.indexOf(mod.id) === -1) prompt.checked.push(mod.id);
+            (mod.depends || []).forEach((dep) => {
+              if (prompt.checked.indexOf(dep) === -1) prompt.checked.push(dep);
+            });
+          } else {
+            prompt.checked = prompt.checked.filter((id) => id !== mod.id);
+          }
+          render();
+        });
+        label.appendChild(box);
+        label.appendChild(el("span", null, mod.name));
+        picks.appendChild(label);
+      });
+    }
+    dialog.appendChild(picks);
+  }
+  const actions = el("div", "actions");
+  const back = el("button", "quiet", "Back");
+  back.type = "button";
+  back.addEventListener("click", () => { prompt = null; render(); });
+  const confirm = el("button", "primary", "Confirm");
+  confirm.type = "button";
+  confirm.id = "prompt-confirm";
+  confirm.disabled = !promptValid();
+  confirm.addEventListener("click", confirmPrompt);
+  actions.appendChild(back);
+  actions.appendChild(confirm);
+  dialog.appendChild(actions);
+  veil.appendChild(dialog);
+  return veil;
+}
+
+function safeLink(url, httpsOnly) {
+  if (typeof url !== "string" || /\s/.test(url)) return "";
+  if (httpsOnly) return /^https:\/\//i.test(url) ? url : "";
+  return /^https?:\/\//i.test(url) ? url : "";
+}
+
+function modLink(mod) {
+  return safeLink(mod.page, false) || safeLink(mod.download, true);
+}
+
+function joinSlot(plan) {
+  const slots = plan && plan.emptySlots ? plan.emptySlots : [];
+  if (slots.indexOf(selectedSlot) !== -1) return selectedSlot;
+  return slots.length ? slots[0] : null;
+}
+
+function openJoinAsk() {
+  if (!joinPlan || joinPlan.missing.length || joinPlan.block) return;
+  const slot = joinSlot(joinPlan);
+  if (!slot) return;
+  const seed = joinPlan.name || "Friends";
+  joinAsk = {slot: slot, name: seed.slice(0, 48)};
+  joinAskJustOpened = true;
+  render();
+}
+
+function confirmJoinAsk() {
+  if (!joinAsk || !joinCode) return;
+  const name = joinAsk.name.trim();
+  if (!name || name.length > 48) return;
+  post({op: "createJoinSave", code: joinCode, slot: joinAsk.slot, name: name});
+}
+
+function renderFriends(panel) {
+  panel.appendChild(el("h1", null, "Friends"));
+  panel.appendChild(el("p", "lead", "You can join when the save you use has the same mods turned on. Having a mod downloaded is not enough. This loader does not host mods. A missing mod is a link you open yourself."));
+  const plain = el("button", "quiet", "Join a vanilla game");
+  plain.type = "button";
+  plain.addEventListener("click", joinVanilla);
+  panel.appendChild(plain);
+  const shareTitle = el("h2", "band", "SHARE THIS SAVE");
+  panel.appendChild(shareTitle);
+  const save = chosenSave();
+  if (!save || (save.kind !== "modded" && save.kind !== "vanilla")) {
+    panel.appendChild(el("p", "note", "Choose vanilla or modded for a save before sharing it."));
+  } else if (save.kind === "vanilla") {
+    panel.appendChild(el("p", "note", "This save is vanilla. The code tells your friends to use a save with no mods turned on."));
+  } else {
+    const names = orderedMods(save.mods || []).filter((row) => row.on).map((row) => row.mod.name);
+    const line = names.length ? names.join(", ") : "no mods";
+    panel.appendChild(el("p", "note", "This code is the mods turned on for " + (save.name || ("Slot " + save.slot)) + ": " + line + "."));
+  }
+  const share = el("button", "primary", "Show join code");
+  share.type = "button";
+  share.disabled = !save || (save.kind !== "modded" && save.kind !== "vanilla");
+  share.addEventListener("click", () => post({op: "shareJoin", slot: selectedSlot}));
+  panel.appendChild(share);
+  if (sharedCode && sharedSlot === selectedSlot) {
+    const box = el("textarea", "join-code");
+    box.id = "share-code";
+    box.readOnly = true;
+    box.value = sharedCode;
+    box.setAttribute("aria-label", "Join code");
+    panel.appendChild(box);
+    const copy = el("button", "quiet", "Copy");
+    copy.type = "button";
+    copy.addEventListener("click", async () => {
+      const node = document.getElementById("share-code");
+      if (node) node.select();
+      try {
+        await navigator.clipboard.writeText(sharedCode);
+        flash = "Copied.";
+      } catch (err) {
+        flash = "Select the code and copy it.";
+      }
+      errorText = "";
+      render();
+    });
+    panel.appendChild(copy);
+    if (sharedMods.length) {
+      sharedMods.forEach((mod) => {
+        const row = el("div", "meta");
+        row.appendChild(document.createTextNode(mod.name + (mod.version ? "  " + mod.version : "")));
+        const href = modLink(mod);
+        if (href) {
+          row.appendChild(document.createTextNode("  "));
+          const link = el("a", "page-link", safeLink(mod.page, false) ? "Mod page" : "Download link");
+          link.href = href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          row.appendChild(link);
+        }
+        panel.appendChild(row);
+      });
+    }
+  }
+  panel.appendChild(el("h2", "band", "JOIN A FRIEND"));
+  const paste = el("textarea", "join-code");
+  paste.id = "join-code";
+  paste.value = joinDraft;
+  paste.setAttribute("aria-label", "Friend's join code");
+  paste.addEventListener("input", () => { joinDraft = paste.value; });
+  panel.appendChild(paste);
+  const check = el("button", "primary", "Check");
+  check.type = "button";
+  check.addEventListener("click", () => post({op: "readJoin", code: joinDraft.trim()}));
+  panel.appendChild(check);
+  if (!joinPlan) return;
+  (joinPlan.notes || []).forEach((note) => panel.appendChild(el("p", "warn", note)));
+  if (joinPlan.vanilla) {
+    panel.appendChild(el("p", "note", "Your friend is on a vanilla save. No mods are turned on."));
+  }
+  (joinPlan.mods || []).forEach((mod) => {
+    const row = el("div", "join-mod");
+    const title = el("div");
+    title.appendChild(el("b", null, mod.name));
+    title.appendChild(el("div", "meta", mod.status === "missing" ? "Not installed" : "Installed"));
+    row.appendChild(title);
+    const actions = el("div", "tiny");
+    const href = modLink(mod);
+    if (mod.status === "missing" && href) {
+      const link = el("a", "page-link", safeLink(mod.page, false) ? "Open the mod page" : "Open the download link");
+      link.href = href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      actions.appendChild(link);
+    } else if (mod.status === "missing") {
+      actions.appendChild(el("span", "meta", "Ask your friend for a link to this mod"));
+    }
+    row.appendChild(actions);
+    panel.appendChild(row);
+  });
+  if (joinPlan.block) panel.appendChild(el("p", "status error", joinPlan.block));
+  (joinPlan.ready || []).forEach((ready) => {
+    const same = ready.kind === "vanilla"
+      ? "Slot " + ready.slot + ", " + ready.name + ", is vanilla, so no mods are on."
+      : "Slot " + ready.slot + ", " + ready.name + ", has the same mods turned on.";
+    panel.appendChild(el("p", "note", same));
+    if (ready.orderDiffers) {
+      panel.appendChild(el("p", "warn", "The order is different. Matching their order keeps a shared file on the same copy."));
+      const align = el("button", "quiet", "Match their order");
+      align.type = "button";
+      align.addEventListener("click", () => post({op: "alignJoinSave", code: joinCode, slot: ready.slot}));
+      panel.appendChild(align);
+    }
+    const deploy = el("button", "primary", "Deploy this save");
+    deploy.type = "button";
+    deploy.addEventListener("click", () => {
+      selectedSlot = ready.slot;
+      post({op: "deploy", slot: ready.slot});
+    });
+    panel.appendChild(deploy);
+  });
+  const missing = (joinPlan.missing || []).length > 0;
+  if (missing) {
+    panel.appendChild(el("p", "note", "Open the link and download the mod yourself, then install the zip on the Mods page. This loader does not host it."));
+  } else if (!joinPlan.block && (joinPlan.emptySlots || []).length) {
+    if (!(joinPlan.ready || []).length) {
+      panel.appendChild(el("p", "note", "No save has these mods turned on."));
+    }
+    const label = joinPlan.vanilla ? "Create a vanilla save" : "Create a save with these mods";
+    const create = el("button", (joinPlan.ready || []).length ? "quiet" : "primary", label);
+    create.type = "button";
+    create.addEventListener("click", openJoinAsk);
+    panel.appendChild(create);
+  } else if (!joinPlan.block && !(joinPlan.ready || []).length) {
+    panel.appendChild(el("p", "note", "Every save slot is in use. Free one, then create this save."));
+  }
+}
+
+function renderJoinAsk() {
+  const veil = el("div", "veil");
+  const dialog = el("div", "dialog");
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-labelledby", "join-ask-title");
+  ["tl", "tr", "bl", "br"].forEach((name) => dialog.appendChild(el("span", "corner " + name)));
+  dialog.appendChild(el("p", "kicker", "Slot " + joinAsk.slot));
+  const title = el("h2", null, joinPlan && joinPlan.vanilla ? "Create a vanilla save?" : "Create a save with these mods?");
+  title.id = "join-ask-title";
+  dialog.appendChild(title);
+  if (errorText) dialog.appendChild(el("p", "status error", errorText));
+  if (joinPlan && joinPlan.vanilla) {
+    dialog.appendChild(el("p", "note", "Your friend has no mods turned on. This save will be vanilla."));
+  } else if (joinPlan) {
+    dialog.appendChild(el("p", "note", "This save turns on only the mods in your friend's list."));
+    (joinPlan.mods || []).forEach((mod) => dialog.appendChild(el("p", null, mod.name)));
+  }
+  const nameLine = el("div", "line");
+  nameLine.appendChild(el("span", "meta", "Name"));
+  const name = el("input");
+  name.id = "join-ask-name";
+  name.maxLength = 48;
+  name.value = joinAsk.name;
+  name.setAttribute("aria-label", "Save name");
+  name.addEventListener("input", () => {
+    joinAsk.name = name.value;
+    const confirmButton = document.getElementById("join-ask-confirm");
+    if (confirmButton) confirmButton.disabled = !joinAsk.name.trim() || joinAsk.name.trim().length > 48;
+  });
+  nameLine.appendChild(name);
+  dialog.appendChild(nameLine);
+  const actions = el("div", "actions");
+  const back = el("button", "quiet", "Back");
+  back.type = "button";
+  back.addEventListener("click", () => { joinAsk = null; render(); });
+  const confirm = el("button", "primary", "Create");
+  confirm.type = "button";
+  confirm.id = "join-ask-confirm";
+  confirm.disabled = !joinAsk.name.trim() || joinAsk.name.trim().length > 48;
+  confirm.addEventListener("click", confirmJoinAsk);
+  actions.appendChild(back);
+  actions.appendChild(confirm);
+  dialog.appendChild(actions);
+  veil.appendChild(dialog);
+  return veil;
+}
+
+const MENU_ITEMS = [
+  {id: "continue", label: "CONTINUE", hint: "Deploy this save and start the game."},
+  {id: "new", label: "NEW SAVE", hint: "Ask whether this save is vanilla or modded."},
+  {id: "saves", label: "SAVES", hint: "Every save, and the mods that save loads."},
+  {id: "options", label: "OPTIONS", hint: "Mods, language, and this loader."},
+  {id: "profiles", label: "PROFILES", hint: "A named list copied onto a new modded save."},
+  {id: "friends", label: "FRIENDS", hint: "Join when the same mods are turned on."}
+];
+
+function continueCaption() {
+  const save = chosenSave();
+  if (!save || save.kind === "empty") return "No save yet";
+  if (save.kind === "unclassified") return "Unanswered";
+  return (save.name || ("Slot " + save.slot)) + "  ·  " + kindLabel(save.kind);
+}
+
+function activateMenu(id) {
+  if (!model && id !== "saves" && id !== "options" && id !== "profiles" && id !== "friends") return;
+  if (id === "continue") {
+    const save = chosenSave();
+    if (!save || save.kind === "empty" || save.kind === "unclassified") {
+      const empty = model.saves.find((item) => item.kind === "empty");
+      openPrompt(empty ? empty.slot : (save ? save.slot : selectedSlot));
+      return;
+    }
+    post({op: "launch", slot: save.slot});
+    return;
+  }
+  if (id === "new") {
+    const empty = model.saves.find((item) => item.kind === "empty");
+    openPrompt(empty ? empty.slot : selectedSlot);
+    return;
+  }
+  screen = "page";
+  tab = id === "options" ? "mods" : id === "profiles" ? "profiles" : id === "friends" ? "friends" : "saves";
+  errorText = "";
+  render();
+}
+
+function renderMainMenu(app) {
+  app.className = "wrap title-screen";
+  const mark = el("p", "wordmark", "NO MAN'S SKY");
+  app.appendChild(mark);
+  const menu = el("nav", "title-menu");
+  menu.setAttribute("aria-label", "Main menu");
+  MENU_ITEMS.forEach((item, index) => {
+    const button = el("button", null, item.label);
+    button.type = "button";
+    if (index === menuIndex) button.setAttribute("aria-current", "true");
+    if (item.id === "continue") button.appendChild(el("span", "menu-sub", model ? continueCaption() : "Loading"));
+    button.addEventListener("mouseenter", () => {
+      if (menuIndex === index) return;
+      menuIndex = index;
+      menu.querySelectorAll("button").forEach((node, itemIndex) => {
+        if (itemIndex === index) node.setAttribute("aria-current", "true");
+        else node.removeAttribute("aria-current");
+      });
+      const foot = document.getElementById("foot");
+      if (foot && !prompt && !joinAsk && !confirmBox) {
+        const version = model && model.loaderVersion ? "  ·  " + model.loaderVersion : "";
+        foot.textContent = item.hint + version;
+      }
+    });
+    button.addEventListener("click", () => {
+      menuIndex = index;
+      activateMenu(item.id);
+    });
+    menu.appendChild(button);
+  });
+  app.appendChild(menu);
+}
+
+function render() {
+  const app = document.getElementById("app");
+  const focusId = document.activeElement && document.activeElement.id;
+  const panelScroll = document.querySelector(".panel");
+  const scroll = panelScroll ? panelScroll.scrollTop : 0;
+  const onMenu = screen === "menu";
+  document.body.classList.toggle("at-menu", onMenu);
+  app.textContent = "";
+  if (onMenu) {
+    renderMainMenu(app);
+  } else {
+  app.className = "wrap";
+  const section = tab === "mods" ? "OPTIONS" : tab === "profiles" ? "PROFILES" : tab === "friends" ? "FRIENDS" : "SAVES";
+  const kicker = el("p", "kicker", section);
+  app.appendChild(kicker);
+  const layout = el("div", "layout");
+  const nav = el("nav", "nav");
+  const back = el("button", null, "BACK");
+  back.type = "button";
+  back.addEventListener("click", () => { screen = "menu"; menuIndex = 0; render(); });
+  nav.appendChild(back);
+  [["saves", "SAVES"], ["mods", "OPTIONS"], ["profiles", "PROFILES"], ["friends", "FRIENDS"]].forEach((item) => {
+    const button = el("button", null, item[1]);
+    button.type = "button";
+    if (tab === item[0]) button.setAttribute("aria-current", "true");
+    button.addEventListener("click", () => {
+      tab = item[0];
+      errorText = "";
+      render();
+    });
+    nav.appendChild(button);
+  });
+  const panel = el("div", "panel");
+  if (errorText) panel.appendChild(el("p", "status error", errorText));
+  else if (flash) panel.appendChild(el("p", "status ok", flash));
+  else panel.appendChild(el("p", "status", ""));
+  if (model) panel.appendChild(renderLanguage(tab !== "saves"));
+  if (!model) {
+    panel.appendChild(el("p", "note", "Loading."));
+  } else if (tab === "mods") {
+    renderModPage(panel);
+  } else if (tab === "profiles") {
+    renderProfiles(panel);
+  } else if (tab === "friends") {
+    renderFriends(panel);
+  } else {
+    renderSaves(panel);
+  }
+  layout.appendChild(nav);
+  layout.appendChild(panel);
+  app.appendChild(layout);
+  }
+  if (confirmBox) app.appendChild(renderConfirm());
+  else if (joinAsk) app.appendChild(renderJoinAsk());
+  else if (prompt) app.appendChild(renderPrompt());
+  const foot = document.getElementById("foot");
+  if (onMenu && !prompt && !joinAsk && !confirmBox) {
+    const item = MENU_ITEMS[menuIndex] || MENU_ITEMS[0];
+    const version = model && model.loaderVersion ? "  ·  " + model.loaderVersion : "";
+    foot.textContent = item.hint + version;
+  } else {
+    foot.textContent = hovered || "The game reads the mods folder at startup. Deploy, quit completely, then start it again.";
+  }
+  const nextPanel = document.querySelector(".panel");
+  if (nextPanel) nextPanel.scrollTop = scroll;
+  if (focusId) {
+    const node = document.getElementById(focusId);
+    if (node) {
+      node.focus();
+      if (node.setSelectionRange && node.value != null) {
+        const end = node.value.length;
+        node.setSelectionRange(end, end);
+      }
+    }
+  } else if (joinAsk && joinAskJustOpened) {
+    const node = document.getElementById("join-ask-name");
+    if (node) node.focus();
+  } else if (prompt && promptJustOpened) {
+    const vanilla = document.getElementById("choice-vanilla");
+    if (vanilla) vanilla.focus();
+  }
+  promptJustOpened = false;
+  joinAskJustOpened = false;
+}
+
+function renderConfirm() {
+  const veil = el("div", "veil");
+  const dialog = el("div", "dialog");
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-labelledby", "confirm-title");
+  ["tl", "tr", "bl", "br"].forEach((name) => dialog.appendChild(el("span", "corner " + name)));
+  const title = el("h2", null, confirmBox.title);
+  title.id = "confirm-title";
+  dialog.appendChild(title);
+  dialog.appendChild(el("p", "note", confirmBox.body));
+  const actions = el("div", "actions");
+  const back = el("button", "quiet", "Back");
+  back.type = "button";
+  back.addEventListener("click", () => { confirmBox = null; render(); });
+  const confirm = el("button", "primary", confirmBox.label);
+  confirm.type = "button";
+  confirm.addEventListener("click", () => {
+    const run = confirmBox.run;
+    confirmBox = null;
+    run();
+  });
+  actions.appendChild(back);
+  actions.appendChild(confirm);
+  dialog.appendChild(actions);
+  veil.appendChild(dialog);
+  return veil;
+}
+
+document.addEventListener("keydown", (event) => {
+  if (confirmBox) {
+    if (event.key === "Escape") {
+      confirmBox = null;
+      render();
+    }
+    return;
+  }
+  if (joinAsk) {
+    if (event.key === "Escape") {
+      joinAsk = null;
+      render();
+    } else if (event.key === "Enter" && event.target.tagName !== "BUTTON") {
+      const name = joinAsk.name.trim();
+      if (name && name.length <= 48) {
+        event.preventDefault();
+        confirmJoinAsk();
+      }
+    }
+    return;
+  }
+  if (screen === "menu" && !prompt && !joinAsk && !confirmBox) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      menuIndex = (menuIndex + (event.key === "ArrowDown" ? 1 : MENU_ITEMS.length - 1)) % MENU_ITEMS.length;
+      render();
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      activateMenu(MENU_ITEMS[menuIndex].id);
+    }
+    return;
+  }
+  if (!prompt && event.key === "Escape" && screen === "page") {
+    screen = "menu";
+    menuIndex = 0;
+    render();
+    return;
+  }
+  if (!prompt) return;
+  if (event.key === "Escape") {
+    prompt = null;
+    render();
+  } else if (event.key === "Enter" && promptValid() && event.target.tagName !== "BUTTON") {
+    event.preventDefault();
+    confirmPrompt();
+  }
+});
+
+refresh();
+</script>
+</body>
+</html>

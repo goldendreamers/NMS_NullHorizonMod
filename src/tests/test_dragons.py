@@ -15,7 +15,6 @@ from null_horizon.dragons import (  # noqa: E402
     EGG_VALUE,
     HEART,
     HORN,
-    HUGE_PREDATOR_HEALTH,
     HUNT_STAT,
     PLATE,
     SCALE,
@@ -492,10 +491,10 @@ class TestDragons(unittest.TestCase):
         self.assertIn('CreatureRole" value="Predator"', patched)
         self.assertEqual(patched, patch_role_table(patched, _role()))
 
-    def test_kill_drops_one_carcass_and_health_is_huge(self) -> None:
+    def test_kill_drops_one_carcass_and_leaves_health(self) -> None:
         patched = patch_creature_globals(_globals())
         self.assertEqual(patched, patch_creature_globals(patched))
-        self.assertIn(f'PredatorHugeHealth" value="{HUGE_PREDATOR_HEALTH}"', patched)
+        self.assertIn('PredatorHugeHealth" value="900"', patched)
         self.assertIn('CreatureType" value="Fiend"', patched)
         self.assertIn('Item" value="FIENDCORE"', patched)
         self.assertIn('CreatureType" value="FlyingLizard"', patched)
@@ -632,7 +631,7 @@ class TestDragons(unittest.TestCase):
             biome.mkdir(parents=True)
             (biome / "OBJECTLIST.MXML").write_text(_objects(), encoding="utf-8")
             written = patch_unpacked_tree(root)
-            self.assertEqual(len(written), 18)
+            self.assertEqual(len(written), 17)
             self.assertEqual(patch_unpacked_tree(root), [])
             dead = (air / "AIRTABLEDEAD.MXML").read_text(encoding="utf-8")
             self.assertIn("FlyingLizard", dead)
@@ -653,13 +652,18 @@ class TestDragons(unittest.TestCase):
             self.assertEqual(levels.count('IntValue" value="100"'), 6)
             words = speech.read_text(encoding="utf-8")
             self.assertIn("Guteviniyesu", words)
-            self.assertIn('AlienRace" value="Diplomats"', words)
+            self.assertIn('AlienRace" value="Robots"', words)
             crowd = (npcs / "NPCSPAWNTABLE.MXML").read_text(encoding="utf-8")
             self.assertIn("KOBOLD.SCENE.MBIN", crowd)
-            self.assertIn('SpawnChance" value="0.340000"', crowd)
+            self.assertEqual(crowd.count('value="GcNPCPlacementInfo"'), 1)
+            self.assertIn('AlienRace" value="Traders"', crowd)
+            self.assertNotIn('AlienRace" value="Diplomats"', crowd)
+            self.assertNotIn('SpawnChance" value="0.340000"', crowd)
+            self.assertNotIn('SpawnAnyMajorRace" value="true"', crowd)
             stones = (biome / "OBJECTLIST.MXML").read_text(encoding="utf-8")
-            self.assertIn("STONE.SCENE.MBIN", stones)
-            self.assertIn("DRAGONBLOOD.SCENE.MBIN", stones)
+            self.assertIn("ROCK.SCENE.MBIN", stones)
+            self.assertNotIn("STONE.SCENE.MBIN", stones)
+            self.assertNotIn("DRAGONBLOOD.SCENE.MBIN", stones)
 
     def test_language_table_names_the_egg(self) -> None:
         import importlib.util
@@ -669,7 +673,7 @@ class TestDragons(unittest.TestCase):
         module = importlib.util.module_from_spec(spec)
         assert spec.loader is not None
         spec.loader.exec_module(module)
-        loc = module.build_loctable_mxml()
+        loc = module.build_dragon_loctable_mxml()
         self.assertIn("Sell it for a billion units", loc)
         self.assertIn("blue on ice", loc)
         self.assertIn("Hunt a dragon", loc)
@@ -679,7 +683,11 @@ class TestDragons(unittest.TestCase):
         self.assertNotIn("Fly with me", loc)
         self.assertNotIn("breathe", loc.lower())
         self.assertNotIn("10 minutes", loc)
-        missions = module.build_modmissiontable_mxml()
+        self.assertNotIn("Hunt a dragon", module.build_loctable_mxml())
+        story = module.build_modmissiontable_mxml()
+        self.assertNotIn('_id="NH_HUNT"', story)
+        self.assertNotIn('_id="NH_WYRM"', story)
+        missions = module.build_dragon_mission_mxml()
         hunt = missions.split('_id="NH_HUNT"', 1)[1].split('name="Missions"', 1)[0]
         self.assertIn('MissionFaction" value="TradeGuild"', hunt)
         self.assertIn('MissionType" value="LocalPredators"', hunt)

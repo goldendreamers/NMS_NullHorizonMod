@@ -21,7 +21,10 @@ from null_horizon.sdk.locate import (  # noqa: E402
     GETTEXT_CSTR_PATTERN,
     GETTEXT_MASK,
     GETTEXT_PATTERN,
+    LIFEFORM_PATTERN,
+    RACE_DRAW_PATTERN,
     find_masked,
+    locate_race_draw,
     locate_text_functions,
 )
 
@@ -109,6 +112,35 @@ class TestSdk(unittest.TestCase):
         self.assertEqual(found["gettext_cstr_matches"], 1)
         self.assertEqual(found["gettext"], 0x1000 + len(noise))
         self.assertIsNotNone(found["gettext_cstr"])
+
+    def test_race_draw_is_the_one_three_way_multiply(self) -> None:
+        noise = b"\x90" * 16
+        text = noise + RACE_DRAW_PATTERN + noise
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "NMS.exe"
+            exe.write_bytes(_pe(text))
+            found = locate_race_draw(exe)
+        self.assertEqual(found["race_draw_matches"], 1)
+        self.assertEqual(found["race_draw"], 0x1000 + len(noise))
+
+    def test_lifeform_switch_is_the_three_people_branch(self) -> None:
+        noise = b"\x90" * 8
+        text = noise + LIFEFORM_PATTERN + b"\x00\x00\x00\x00" + noise
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "NMS.exe"
+            exe.write_bytes(_pe(text))
+            found = locate_race_draw(exe)
+        self.assertEqual(found["lifeform_matches"], 1)
+        self.assertEqual(found["lifeform"], 0x1000 + len(noise))
+
+    def test_two_race_draws_are_left_alone(self) -> None:
+        text = RACE_DRAW_PATTERN + b"\x90" + RACE_DRAW_PATTERN
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "NMS.exe"
+            exe.write_bytes(_pe(text))
+            found = locate_race_draw(exe)
+        self.assertEqual(found["race_draw_matches"], 2)
+        self.assertIsNone(found["race_draw"])
 
     def test_a_repeated_pattern_is_not_a_hit(self) -> None:
         hits = find_masked(GETTEXT_CSTR_PATTERN + GETTEXT_CSTR_PATTERN, GETTEXT_CSTR_PATTERN, GETTEXT_CSTR_MASK)

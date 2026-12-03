@@ -1,0 +1,15 @@
+These clips are CC0.
+
+Saber swing: Sword_Attack
+Quaternius, Universal Animation Library
+https://quaternius.itch.io/universal-animation-library
+https://github.com/J-Ponzo/gltf-universal-animation-library
+
+Throw, disc, lance, caster, and bow
+Kay Lousberg, KayKit Adventurers 1.0
+https://kaylousberg.itch.io/kaykit-adventurers
+https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+
+The game still plays the vanilla swing for that weapon-wheel mode.
+These files are the class reference. They are not a new wheel button.
+Cursor extracted them. They have not been seen in game.

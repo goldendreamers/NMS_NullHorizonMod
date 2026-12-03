@@ -17,8 +17,13 @@
 /*
  * GetText and GetTextCStr are found in the running NMS.exe. The patterns
  * below matched once each on Steam build 27085133, at RVA 0x2c4d3d0 and
- * 0x2c4d5a0. Four bytes of the RIP displacement are ignored. Zero matches
- * or more than one match is logged and skipped.
+ * 0x2c4d5a0. Four bytes of the RIP displacement are ignored. The inhabited
+ * system race draw matched once at RVA 0x135a9a7 and is widened to four.
+ * The fourth result stays 3, the next value in that same draw. The lifeform
+ * switch that only accepted 0, 1, and 2 is given a fourth branch, and the
+ * next lifeform name it asks for is returned as Kobold. The boot phase that
+ * enters the "modded version" warning is advanced past that warning. Zero
+ * matches or more than one match is logged and skipped.
  */
 
 #define ID_HASH_CAP       16384U   /* power of 2; >= 2.5x ~5,215 puzzle IDs */
@@ -40,6 +45,10 @@ static PFN_XInputGetCapabilities g_orig_get_caps = NULL;
 
 static GetText_fn g_orig_gettext = NULL;
 static GetTextCStr_fn g_orig_gettext_cstr = NULL;
+/* Set by the lifeform switch when this system is the fourth people. The next
+   race-name lookup then comes back as Kobold, and the flag clears. */
+static volatile uint8_t g_name_kobold = 0;
+static int g_name_left = 0;
 
 static CRITICAL_SECTION g_lock;
 static volatile LONG g_initialized = 0;
@@ -634,8 +643,34 @@ static const char* maybe_rewrite_dialogue(const char* loc_id, const char* orig_r
 }
 
 
+static int exact_people_name(const char* text) {
+    if (!text) return 0;
+    return strcmp(text, "Gek") == 0
+        || strcmp(text, "Korvax") == 0
+        || strcmp(text, "Vy'keen") == 0
+        || strcmp(text, "Vy\xe2\x80\x99keen") == 0
+        || strcmp(text, "Robot") == 0
+        || strcmp(text, "Robots") == 0
+        || strcmp(text, "Diplomat") == 0
+        || strcmp(text, "Diplomats") == 0;
+}
+
+static const char* kobold_people_name(const char* text) {
+    if (!g_name_kobold) return text;
+    if (g_name_left <= 0) g_name_left = 32;
+    g_name_left--;
+    if (exact_people_name(text)) {
+        g_name_kobold = 0;
+        g_name_left = 0;
+        return "Kobold";
+    }
+    if (g_name_left == 0) g_name_kobold = 0;
+    return text;
+}
+
 static const char* Detour_GetText(void* lang_mgr, const char* fixed_id) {
     const char* res = g_orig_gettext(lang_mgr, fixed_id);
+    res = kobold_people_name(res);
     if (g_in_hook) return res;
     g_in_hook = 1;
     const char* out = maybe_rewrite_dialogue(fixed_id, res);
@@ -645,6 +680,7 @@ static const char* Detour_GetText(void* lang_mgr, const char* fixed_id) {
 
 static const char* Detour_GetTextCStr(void* lang_mgr, const char* id, const char* fallback) {
     const char* res = g_orig_gettext_cstr(lang_mgr, id, fallback);
+    res = kobold_people_name(res);
     if (g_in_hook) return res;
     g_in_hook = 1;
     const char* out = maybe_rewrite_dialogue(id, res);
@@ -810,6 +846,10 @@ static int is_nms_host_process(uintptr_t base, uint32_t* out_image_size) {
     return is_nms && (*out_image_size > 0x3000000U);
 }
 
+static int patch_race_draw(uint8_t* site);
+static int patch_lifeform(uint8_t* site);
+static void patch_mod_warning(uint8_t* text, size_t text_size, uintptr_t base);
+
 static DWORD WINAPI init_thread(LPVOID param) {
     HMODULE self_mod = (HMODULE)param;
     uintptr_t base = (uintptr_t)GetModuleHandleA(NULL);
@@ -874,7 +914,183 @@ static DWORD WINAPI init_thread(LPVOID param) {
         ok2 = install_hook((uintptr_t)gtc, sig_gtc, sizeof(sig_gtc), (uintptr_t)Detour_GetTextCStr, (void**)&g_orig_gettext_cstr);
     }
     log_msg("[NullHorizon] Hooks installed: GetText=%d GetTextCStr=%d", ok1, ok2);
+
+    /* Inhabited systems draw a people with (seed * 3) >> 32, so the result is
+       0, 1, or 2. The same slot is later set to 7 for an uncharted system.
+       Widen the draw to four and store 0, 1, 2, or 3 the same way. A pattern
+       that is not unique is left alone. */
+    const uint8_t pat_race[] = {
+        0x4B, 0x8D, 0x04, 0x40, 0x48, 0xC1, 0xE8, 0x20, 0x89, 0x45, 0x0C
+    };
+    const uint8_t msk_race[] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+    int race_count = 0;
+    uint8_t* race = text ? find_one(text, text_size, pat_race, msk_race, sizeof(pat_race), &race_count) : NULL;
+    if (!race) {
+        log_msg("[NullHorizon] Race draw matched %d times. Patch skipped.", race_count);
+    } else {
+        log_msg("[NullHorizon] Race draw RVA 0x%llx", (unsigned long long)((uintptr_t)race - base));
+        log_msg("[NullHorizon] Race draw patched: %d", patch_race_draw(race));
+    }
+
+    /* Only 0, 1, and 2 take the lifeform branch. 3 fell through with the
+       non-peoples. Give 3 that same branch and mark the next race name. */
+    const uint8_t pat_life[] = {
+        0x83, 0xFB, 0x02,
+        0x75, 0x12,
+        0xC7, 0x85, 0xE0, 0x01, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00,
+        0x41, 0xBF, 0x01, 0x00, 0x00, 0x00,
+        0xEB, 0x16,
+        0x41, 0xBF, 0x06, 0x00, 0x00, 0x00,
+        0xC7, 0x85, 0xE0, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x0F, 0x8F
+    };
+    const uint8_t msk_life[] = {
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+    };
+    _Static_assert(sizeof(pat_life) == sizeof(msk_life), "lifeform pattern mask");
+    int life_count = 0;
+    uint8_t* life = text ? find_one(text, text_size, pat_life, msk_life, sizeof(pat_life), &life_count) : NULL;
+    if (!life) {
+        log_msg("[NullHorizon] Lifeform switch matched %d times. Patch skipped.", life_count);
+    } else {
+        log_msg("[NullHorizon] Lifeform switch RVA 0x%llx", (unsigned long long)((uintptr_t)life - base));
+        log_msg("[NullHorizon] Lifeform switch patched: %d", patch_lifeform(life));
+    }
+    patch_mod_warning(text, text_size, base);
     return 0;
+}
+
+/* Phase 0xC is the "you appear to be running a modded version" screen.
+   The previous phase writes 0xC as the next phase. 0xD is the phase that
+   screen advances to after the button. On build 27085133 this mov is unique.
+   A missing or repeated pattern is left alone. */
+static void patch_mod_warning(uint8_t* text, size_t text_size, uintptr_t base) {
+    const uint8_t pat[] = {
+        0xBE, 0x0C, 0x00, 0x00, 0x00,
+        0x89, 0xB7, 0xC4, 0x0A, 0x00, 0x00
+    };
+    const uint8_t msk[] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+    int count = 0;
+    uint8_t* site = text ? find_one(text, text_size, pat, msk, sizeof(pat), &count) : NULL;
+    if (!site) {
+        log_msg("[NullHorizon] Mod warning advance matched %d times. Patch skipped.", count);
+        return;
+    }
+    DWORD old_prot = 0;
+    if (!VirtualProtect(site, 5, PAGE_EXECUTE_READWRITE, &old_prot)) {
+        log_msg("[NullHorizon] Mod warning VirtualProtect failed.");
+        return;
+    }
+    site[1] = 0x0D;
+    VirtualProtect(site, 5, old_prot, &old_prot);
+    FlushInstructionCache(GetCurrentProcess(), site, 5);
+    log_msg("[NullHorizon] Mod warning skipped. RVA 0x%llx",
+            (unsigned long long)((uintptr_t)site - base));
+}
+
+/* Replace lea rax,[r8+r8*2]; shr rax,32; mov [rbp+0Ch],eax with a four-way draw. */
+static int patch_race_draw(uint8_t* site) {
+    const uint8_t expect[] = {
+        0x4B, 0x8D, 0x04, 0x40,
+        0x48, 0xC1, 0xE8, 0x20,
+        0x89, 0x45, 0x0C
+    };
+    if (memcmp(site, expect, sizeof(expect)) != 0) return 0;
+    uint8_t* page = alloc_near_page((uintptr_t)site);
+    if (!page) {
+        log_msg("[NullHorizon] Race draw cave allocation failed.");
+        return 0;
+    }
+    uint8_t cave[] = {
+        0x49, 0x6B, 0xC0, 0x04,
+        0x48, 0xC1, 0xE8, 0x20,
+        0x89, 0x45, 0x0C,
+        0xE9, 0x00, 0x00, 0x00, 0x00
+    };
+    const size_t jmp_at = sizeof(cave) - 5;
+    uintptr_t next = (uintptr_t)site + sizeof(expect);
+    intptr_t back = (intptr_t)next - (intptr_t)((uintptr_t)page + jmp_at + 5);
+    intptr_t into = (intptr_t)(uintptr_t)page - (intptr_t)((uintptr_t)site + 5);
+    if (back < INT32_MIN || back > INT32_MAX || into < INT32_MIN || into > INT32_MAX) {
+        log_msg("[NullHorizon] Race draw jump does not fit.");
+        return 0;
+    }
+    memcpy(page, cave, sizeof(cave));
+    *(int32_t*)(page + jmp_at + 1) = (int32_t)back;
+
+    DWORD old_prot = 0;
+    if (!VirtualProtect(site, sizeof(expect), PAGE_EXECUTE_READWRITE, &old_prot)) {
+        log_msg("[NullHorizon] Race draw protect failed.");
+        return 0;
+    }
+    site[0] = 0xE9;
+    *(int32_t*)(site + 1) = (int32_t)into;
+    for (size_t i = 5; i < sizeof(expect); ++i) site[i] = 0x90;
+    VirtualProtect(site, sizeof(expect), old_prot, &old_prot);
+    FlushInstructionCache(GetCurrentProcess(), site, sizeof(expect));
+    return 1;
+}
+
+/* cmp ebx,2 / jne other  becomes a branch that also accepts 3. */
+static int patch_lifeform(uint8_t* site) {
+    const uint8_t head[] = {0x83, 0xFB, 0x02, 0x75, 0x12};
+    if (memcmp(site, head, sizeof(head)) != 0) return 0;
+    uint8_t* page = alloc_near_page((uintptr_t)site);
+    if (!page) {
+        log_msg("[NullHorizon] Lifeform cave allocation failed.");
+        return 0;
+    }
+    const uintptr_t race2 = (uintptr_t)site + 5;
+    const uintptr_t other = (uintptr_t)site + 23;
+    const uintptr_t next = (uintptr_t)site + 45;
+    uint8_t cave[80];
+    size_t n = 0;
+    cave[n++] = 0x83; cave[n++] = 0xFB; cave[n++] = 0x02;
+    cave[n++] = 0x0F; cave[n++] = 0x84; size_t je_at = n; n += 4;
+    cave[n++] = 0x83; cave[n++] = 0xFB; cave[n++] = 0x03;
+    cave[n++] = 0x0F; cave[n++] = 0x85; size_t jne_at = n; n += 4;
+    const uint8_t body[] = {
+        0xC7, 0x85, 0xE0, 0x01, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00,
+        0x45, 0x33, 0xFF,
+        0xBB, 0x00, 0x00, 0x00, 0x00,
+        0x48, 0xB8
+    };
+    memcpy(cave + n, body, sizeof(body));
+    n += sizeof(body);
+    *(uint64_t*)(cave + n) = (uint64_t)(uintptr_t)&g_name_kobold;
+    n += 8;
+    cave[n++] = 0xC6; cave[n++] = 0x00; cave[n++] = 0x01;
+    size_t jmp_at = n;
+    cave[n++] = 0xE9; n += 4;
+    intptr_t to_race2 = (intptr_t)race2 - (intptr_t)((uintptr_t)page + je_at + 4);
+    intptr_t to_other = (intptr_t)other - (intptr_t)((uintptr_t)page + jne_at + 4);
+    intptr_t to_next = (intptr_t)next - (intptr_t)((uintptr_t)page + jmp_at + 5);
+    intptr_t into = (intptr_t)(uintptr_t)page - (intptr_t)((uintptr_t)site + 5);
+    if (to_race2 < INT32_MIN || to_race2 > INT32_MAX
+        || to_other < INT32_MIN || to_other > INT32_MAX
+        || to_next < INT32_MIN || to_next > INT32_MAX
+        || into < INT32_MIN || into > INT32_MAX) {
+        log_msg("[NullHorizon] Lifeform jump does not fit.");
+        return 0;
+    }
+    *(int32_t*)(cave + je_at) = (int32_t)to_race2;
+    *(int32_t*)(cave + jne_at) = (int32_t)to_other;
+    *(int32_t*)(cave + jmp_at + 1) = (int32_t)to_next;
+    memcpy(page, cave, n);
+
+    DWORD old_prot = 0;
+    if (!VirtualProtect(site, sizeof(head), PAGE_EXECUTE_READWRITE, &old_prot)) {
+        log_msg("[NullHorizon] Lifeform protect failed.");
+        return 0;
+    }
+    site[0] = 0xE9;
+    *(int32_t*)(site + 1) = (int32_t)into;
+    VirtualProtect(site, sizeof(head), old_prot, &old_prot);
+    FlushInstructionCache(GetCurrentProcess(), site, sizeof(head));
+    FlushInstructionCache(GetCurrentProcess(), page, n);
+    return 1;
 }
 
 static void ensure_real_xinput(void) {

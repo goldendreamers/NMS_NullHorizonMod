@@ -14,12 +14,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from null_horizon.geometry import write_dragon_model  # noqa: E402
-from null_horizon.kobolds import (  # noqa: E402
-    LOC_ENTRIES as KOBOLD_LOC_ENTRIES,
-    write_knowledge_stones,
-    write_skins,
-)
+from null_horizon.kobolds import LOC_ENTRIES as KOBOLD_LOC_ENTRIES  # noqa: E402
 from null_horizon.crew_presence import (  # noqa: E402
     ENCOUNTER_CREW,
     ENCOUNTER_IRIS,
@@ -319,13 +314,13 @@ LOC_ENTRIES: list[tuple[str, str]] = [
 
 
 
-def build_loctable_mxml() -> str:
+def _loc_table(entries: tuple[tuple[str, str], ...] | list[tuple[str, str]]) -> str:
     rows: list[str] = [
         '<?xml version="1.0" encoding="utf-8"?>',
         '<Data template="cTkLocalisationTable">',
         '\t<Property name="Table">',
     ]
-    for loc_id, text in (*LOC_ENTRIES, *DRAGON_LOC_ENTRIES, *KOBOLD_LOC_ENTRIES):
+    for loc_id, text in entries:
         e_id = escape(loc_id)
         columns = localised(loc_id, text)
         rows.append(f'\t\t<Property name="Table" value="TkLocalisationEntry" _id="{e_id}">')
@@ -335,6 +330,15 @@ def build_loctable_mxml() -> str:
         rows.append('\t\t</Property>')
     rows.extend(['\t</Property>', '</Data>'])
     return "\n".join(rows) + "\n"
+
+
+def build_loctable_mxml() -> str:
+    return _loc_table(LOC_ENTRIES)
+
+
+def build_dragon_loctable_mxml() -> str:
+    """Text for the dragons are cool mod. Null Horizon does not ship these lines."""
+    return _loc_table((*DRAGON_LOC_ENTRIES, *KOBOLD_LOC_ENTRIES))
 
 
 def _scan_event_xml(
@@ -2143,13 +2147,40 @@ def build_modmissiontable_mxml() -> str:
     m_swarm = _swarm_mission()
     m_evac = _evac_mission()
     m_ship, m_ship_late = _ship_missions()
-    m_hunt, m_wyrm = _dragon_missions()
     missions = "\n".join([
         m1, m_sw, m_sites, m_orbit, m_iris, m_keel, m_vess, m_sable,
         m_crew, m_town, m_ledger, m_vigil, m_mono, m_scout,
         m_esc, m_fgt, m_pursue, m_swarm, m_evac, m_fin,
-        m_ship, m_ship_late, m_hunt, m_wyrm,
+        m_ship, m_ship_late,
     ])
+    return _mission_document(missions)
+
+
+def build_dragon_mission_mxml() -> str:
+    """Hunt a dragon and the void wyrm. These missions belong to dragons are cool."""
+    hunt, wyrm = _dragon_missions()
+    return _mission_document("\n".join((hunt, wyrm)))
+
+
+def _missions_body(document: str) -> str:
+    start = document.index('\t<Property name="Missions">\n') + len('\t<Property name="Missions">\n')
+    end = document.rindex("\t</Property>\n</Data>")
+    return document[start:end].strip("\n")
+
+
+def build_shared_loctable_mxml() -> str:
+    """One text file for both mod folders. The game keeps a single localisation table."""
+    return _loc_table((*LOC_ENTRIES, *DRAGON_LOC_ENTRIES, *KOBOLD_LOC_ENTRIES))
+
+
+def build_shared_mission_mxml() -> str:
+    """One mission file for both mod folders. The game keeps a single mission table."""
+    story = _missions_body(build_modmissiontable_mxml())
+    dragons = _missions_body(build_dragon_mission_mxml())
+    return _mission_document(f"{story}\n{dragons}")
+
+
+def _mission_document(missions: str) -> str:
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<Data template="cGcMissionTable">\n'
@@ -2166,15 +2197,12 @@ def main() -> None:
     args = parser.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "LOCTABLE.MXML").write_text(build_loctable_mxml(), encoding="utf-8")
+    (out / "LOCTABLE.MXML").write_text(build_shared_loctable_mxml(), encoding="utf-8")
     write_scenes(out)
-    write_dragon_model(out)
-    write_skins(out)
-    write_knowledge_stones(out)
     m_dir = out / "METADATA" / "SIMULATION" / "MISSIONS" / "TABLES"
     m_dir.mkdir(parents=True, exist_ok=True)
-    (m_dir / "MODMISSIONTABLE.MXML").write_text(build_modmissiontable_mxml(), encoding="utf-8")
-    print(f"[NullHorizon] Generated LOCTABLE.MXML and branching MODMISSIONTABLE.MXML under {out}")
+    (m_dir / "MODMISSIONTABLE.MXML").write_text(build_shared_mission_mxml(), encoding="utf-8")
+    print(f"[NullHorizon] Generated the shared text and mission table under {out}")
 
 
 if __name__ == "__main__":

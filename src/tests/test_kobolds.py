@@ -13,6 +13,7 @@ from null_horizon.kobolds import (  # noqa: E402
     KOBOLD_SCENE,
     MASTERY,
     SKINS,
+    STATION_CHANCE,
     WORDS,
     _SKIN_IDS,
     patch_npc_spawn,
@@ -35,17 +36,101 @@ class TestKobolds(unittest.TestCase):
             row = patched.split(f'name="Id" value="{word_id}"', 1)[1].split('value="GcAlienSpeechEntry"', 1)[0]
             self.assertIn(f'wordcategorytableEnum" value="{category}"', row)
             self.assertIn(f'WordInteractEffect" value="{effect}"', row)
-            self.assertIn('AlienRace" value="Diplomats"', row)
+            self.assertIn('AlienRace" value="Robots"', row)
         self.assertEqual(set(MASTERY), {"HELP", "MISC", "LORE", "DIRECTIONS", "TECH", "THREAT"})
         self.assertNotIn("TRADE", MASTERY)
 
     def test_talking_body_is_the_kobold_scene(self) -> None:
-        patched = patch_npc_spawn(_npc_spawn())
+        source = _npc_spawn()
+        patched = patch_npc_spawn(source)
         self.assertEqual(patched, patch_npc_spawn(patched))
         self.assertIn(KOBOLD_SCENE, patched)
-        self.assertIn('SpawnChance" value="0.340000"', patched)
-        self.assertIn('SpawnAnyMajorRace" value="true"', patched)
+        self.assertEqual(patched.count('value="GcNPCPlacementInfo"'), 1)
+        self.assertEqual(patched.count('AlienRace" value="Traders"'), 1)
+        self.assertNotIn('AlienRace" value="Diplomats"', patched)
+        self.assertNotIn('SpawnAnyMajorRace" value="true"', patched)
         self.assertEqual(len(set(_SKIN_IDS.values())), 4)
+
+    def test_a_guest_copy_on_the_gek_is_rewritten(self) -> None:
+        source = _npc_spawn().replace(
+            '  <Property name="PlaceAtLeastOne" value="true" />\n</Property>\n</Property>\n</Data>\n',
+            "\n".join([
+                '  <Property name="PlaceAtLeastOne" value="true" />',
+                "</Property>",
+                '<Property name="PlacementInfos" value="GcNPCPlacementInfo" _index="1">',
+                '  <Property name="PlacementRuleId" value="SHOP" />',
+                '  <Property name="PlacmentNodeName" value="SHOP" />',
+                '  <Property name="SpawnChance" value="0.340000" />',
+                '  <Property name="Race" value="GcAlienRace">',
+                '    <Property name="AlienRace" value="Diplomats" />',
+                "  </Property>",
+                '  <Property name="SpawnAnyMajorRace" value="true" />',
+                '  <Property name="MustPlace" value="false" />',
+                '  <Property name="PlaceAtLeastOne" value="false" />',
+                "</Property>",
+                "</Property>",
+                "</Data>",
+                "",
+            ]),
+            1,
+        )
+        patched = patch_npc_spawn(source)
+        self.assertEqual(patched, patch_npc_spawn(patched))
+        self.assertEqual(patched.count('value="GcNPCPlacementInfo"'), 1)
+        self.assertEqual(patched.count('AlienRace" value="Traders"'), 1)
+        self.assertNotIn('AlienRace" value="Diplomats"', patched)
+        self.assertNotIn("0.340000", patched)
+        self.assertNotIn('SpawnAnyMajorRace" value="true"', patched)
+        self.assertIn('MustPlace" value="true"', patched)
+
+    def test_kobolds_stand_on_other_stations_and_gek_posts_stay_gek(self) -> None:
+        source = _npc_spawn().replace(
+            '  <Property name="PlaceAtLeastOne" value="true" />\n</Property>\n</Property>\n</Data>\n',
+            "\n".join([
+                '  <Property name="PlaceAtLeastOne" value="true" />',
+                "</Property>",
+                '<Property name="PlacementInfos" value="GcNPCPlacementInfo" _index="1">',
+                '  <Property name="PlacementRuleId" value="GENERIC" />',
+                '  <Property name="PlacmentNodeName" value="GENERIC" />',
+                '  <Property name="SpawnChance" value="0.500000" />',
+                '  <Property name="Race" value="GcAlienRace">',
+                '    <Property name="AlienRace" value="None" />',
+                "  </Property>",
+                '  <Property name="SpawnAnyMajorRace" value="false" />',
+                '  <Property name="MustPlace" value="false" />',
+                '  <Property name="PlaceAtLeastOne" value="false" />',
+                "</Property>",
+                '<Property name="PlacementInfos" value="GcNPCPlacementInfo" _index="2">',
+                '  <Property name="PlacementRuleId" value="POLO" />',
+                '  <Property name="PlacmentNodeName" value="POLO" />',
+                '  <Property name="SpawnChance" value="1.000000" />',
+                '  <Property name="Race" value="GcAlienRace">',
+                '    <Property name="AlienRace" value="Traders" />',
+                "  </Property>",
+                '  <Property name="SpawnAnyMajorRace" value="false" />',
+                '  <Property name="MustPlace" value="true" />',
+                '  <Property name="PlaceAtLeastOne" value="true" />',
+                "</Property>",
+                "</Property>",
+                "</Data>",
+                "",
+            ]),
+            1,
+        )
+        patched = patch_npc_spawn(source)
+        self.assertEqual(patched, patch_npc_spawn(patched))
+        self.assertEqual(patched.count('value="GcNPCPlacementInfo"'), 4)
+        self.assertEqual(patched.count('PlacementRuleId" value="POLO"'), 1)
+        self.assertEqual(patched.count('PlacementRuleId" value="GENERIC"'), 2)
+        guest = patched.split('PlacementRuleId" value="GENERIC"', 1)[1]
+        guest = guest.split('PlacementRuleId" value="GENERIC"', 1)[1]
+        self.assertIn('AlienRace" value="Robots"', guest)
+        self.assertIn('SpawnAnyMajorRace" value="true"', guest)
+        self.assertIn(f'SpawnChance" value="{STATION_CHANCE}"', guest)
+        self.assertIn('MustPlace" value="false"', guest)
+        polo = patched.split('PlacementRuleId" value="POLO"', 1)[1].split('value="GcNPCPlacementInfo"', 1)[0]
+        self.assertIn('AlienRace" value="Traders"', polo)
+        self.assertNotIn('AlienRace" value="Diplomats"', polo)
 
     def test_four_skins_and_the_stone_pack(self) -> None:
         descriptor = skin_descriptor_mxml()

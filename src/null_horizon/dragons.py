@@ -26,8 +26,8 @@ not turn every mount on every world into a rocket.
 
 The draught refills health, shield, hazard, and life support. This version
 has no consumable timer that holds those full for ten minutes. The plate is
-a suit bonus, not a damage-immunity flag. Huge-predator health is one global
-number, so other huge predators share it.
+a suit bonus, not a damage-immunity flag. Huge-predator health stays the
+game's number, so other huge predators stay ordinary.
 
 The void wyrm is the same mesh, instanced at capital-ship scale, in a very
 rare pulse encounter. It shoots purple plasma and the hull soaks a ridiculous
@@ -44,7 +44,6 @@ from pathlib import Path
 
 from null_horizon.geometry import DRAGON_DESCRIPTOR, DRAGON_ID, DRAGON_VOID_SCENE
 
-HUGE_PREDATOR_HEALTH = "2000000"
 EGG_VALUE = "1000000000"
 SPAWN_DISTANCE = "120.000000"
 PLATE_SCALES = "8"
@@ -569,17 +568,8 @@ def patch_role_table(text: str, template: str | None = None) -> str:
     return _insert_into_list(text, "RoleDescription", "GcCreatureRoleDescription", _dragon_role(template, 0))
 
 
-def _set_unique(text: str, name: str, value: str) -> str:
-    pattern = rf'(<Property name="{re.escape(name)}" value=")[^"]*(")'
-    found = list(re.finditer(pattern, text))
-    if len(found) != 1:
-        raise SystemExit(f"dragon patch expected one {name}, found {len(found)}")
-    return re.sub(pattern, rf"\g<1>{value}\2", text, count=1)
-
-
 def patch_creature_globals(text: str) -> str:
-    """Raise huge-predator health and make a flying-lizard kill drop the carcass."""
-    text = _set_unique(text, "PredatorHugeHealth", HUGE_PREDATOR_HEALTH)
+    """Make a flying-lizard kill drop the carcass. Health stays the game's."""
     blocks = _spans_of_type(text, "GcCreatureSubstanceList")
     for start, end, block in blocks:
         if 'name="CreatureType" value="FlyingLizard"' not in block:
@@ -1396,7 +1386,12 @@ def patch_creature_filenames(text: str) -> str:
 
 
 def patch_unpacked_tree(root: Path) -> list[Path]:
-    """Patch decompiled vanilla files in place. Do not copy those files into git."""
+    """Patch decompiled vanilla files in place. Do not copy those files into git.
+
+    Dragon-only results belong in the dragons are cool mod. Creature globals,
+    the pulse encounter table, and the ship attack table also carry Null
+    Horizon edits, so those three stay in the Null Horizon folder.
+    """
     assert_ids_fit()
     air = None
     for rel in _AIR_DIRS:

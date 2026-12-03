@@ -1,8 +1,9 @@
 """Turn No Man's Sky English UI strings into Hebrew the game can draw.
 
-The game paints text left to right and has no Hebrew language slot. This
-module fills the English column (and the US English column) and stores
-Hebrew in visual order so that left-to-right drawing reads correctly.
+The game paints text left to right and has no Hebrew language slot. Hebrew
+is stored in visual order so that left-to-right drawing reads correctly.
+The banks are kept under Hebrew filenames. The loader's Hebrew setting is
+what publishes them as the English files the game reads.
 """
 
 import html
@@ -413,7 +414,7 @@ def _labeled_key(name, side):
 
 # These ids are the binding list, not ordinary words. Shift is the key
 # labelled Shift, not משמרת. Space is the space bar, רווח, not מרחב.
-# Chat shortcuts stay the Latin character the game expects you to type.
+# Chat shortcuts show the Hebrew letter printed on that physical key.
 KEY_LABELS = {
     "PC_KEYBOARD_SHIFT": "Shift",
     "PC_KEYBOARD_SPACE": to_visual("רווח"),
@@ -434,12 +435,12 @@ KEY_LABELS = {
     "PC_KEYBOARD_RIGHT_CTRL": _labeled_key("Ctrl", "ימין"),
     "PC_KEYBOARD_LEFT_ALT": _labeled_key("Alt", "שמאל"),
     "PC_KEYBOARD_RIGHT_ALT": _labeled_key("Alt", "ימין"),
-    "UI_CHAT_COMMAND_LOCAL_SHORT": "l",
-    "UI_CHAT_COMMAND_PARTY_SHORT": "g",
-    "UI_CHAT_COMMAND_INVITE_SHORT": "i",
-    "UI_CHAT_COMMAND_KICK_SHORT": "k",
-    "UI_CHAT_COMMAND_JOIN_SHORT": "j",
-    "UI_CHAT_COMMAND_WHISPER_SHORT": "w",
+    "UI_CHAT_COMMAND_LOCAL_SHORT": HEBREW_KEYCAP["L"],
+    "UI_CHAT_COMMAND_PARTY_SHORT": HEBREW_KEYCAP["G"],
+    "UI_CHAT_COMMAND_INVITE_SHORT": HEBREW_KEYCAP["I"],
+    "UI_CHAT_COMMAND_KICK_SHORT": HEBREW_KEYCAP["K"],
+    "UI_CHAT_COMMAND_JOIN_SHORT": HEBREW_KEYCAP["J"],
+    "UI_CHAT_COMMAND_WHISPER_SHORT": HEBREW_KEYCAP["W"],
     "ATLAS_A": "",
     "BUI_A": "",
     "EXP_A": "",

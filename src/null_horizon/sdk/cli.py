@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from null_horizon.sdk import SDK_VERSION
-from null_horizon.sdk.locate import locate_text_functions
+from null_horizon.sdk.locate import locate_race_draw, locate_text_functions
 from null_horizon.sdk.project import (
     build_project,
     create_project,
@@ -60,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
     install.add_argument("project", type=Path)
     install.add_argument("--game", type=Path)
 
-    hook = commands.add_parser("hook", help="Print the text-function addresses in an NMS.exe")
+    hook = commands.add_parser("hook", help="Print the text-function and race-draw addresses in an NMS.exe")
     hook.add_argument("exe", type=Path)
 
     args = parser.parse_args(argv)
@@ -112,5 +112,16 @@ def _run(args: argparse.Namespace) -> int:
             raise ValueError("the text functions were not unique in this executable, so the hook will skip them")
         print(f"GetText RVA: 0x{found['gettext']:x}")
         print(f"GetTextCStr RVA: 0x{found['gettext_cstr']:x}")
+        race = locate_race_draw(args.exe)
+        print(f"Race draw matches: {race['race_draw_matches']}")
+        if race["race_draw"] is None:
+            print("Race draw was not unique, so the hook will leave the three-people draw alone.")
+        else:
+            print(f"Race draw RVA: 0x{race['race_draw']:x}")
+        print(f"Lifeform switch matches: {race['lifeform_matches']}")
+        if race["lifeform"] is None:
+            print("Lifeform switch was not unique, so the hook will leave it alone.")
+        else:
+            print(f"Lifeform switch RVA: 0x{race['lifeform']:x}")
         return 0
     return 2

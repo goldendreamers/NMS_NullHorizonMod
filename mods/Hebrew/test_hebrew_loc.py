@@ -1,7 +1,7 @@
 import html
 import unittest
 
-from hebrew_loc import HEBREW_KEYCAP, apply_table, finish, prepare, to_visual
+from hebrew_loc import HEBREW_KEYCAP, apply_table, finish, label_for, prepare, to_visual
 
 
 class HebrewLocTests(unittest.TestCase):
@@ -102,6 +102,15 @@ class HebrewLocTests(unittest.TestCase):
         self.assertIn('value="ק"', updated)
         self.assertNotIn('value="א"', updated)
 
+    def test_chat_shortcuts_use_the_hebrew_keycap(self):
+        self.assertEqual(label_for("UI_CHAT_COMMAND_LOCAL_SHORT", "l"), "ך")
+        self.assertEqual(label_for("UI_CHAT_COMMAND_PARTY_SHORT", "g"), "ע")
+        self.assertEqual(label_for("UI_CHAT_COMMAND_INVITE_SHORT", "i"), "ן")
+        self.assertEqual(label_for("UI_CHAT_COMMAND_KICK_SHORT", "k"), "ל")
+        self.assertEqual(label_for("UI_CHAT_COMMAND_JOIN_SHORT", "j"), "ח")
+        self.assertEqual(label_for("UI_CHAT_COMMAND_WHISPER_SHORT", "w"), "'")
+        self.assertEqual(label_for("BUI_I", "i"), None)
+
     def test_table_writes_both_english_columns(self):
         source = """<?xml version="1.0" encoding="utf-8"?>
 <Data template="cTkLocalisationTable">
@@ -120,6 +129,36 @@ class HebrewLocTests(unittest.TestCase):
         self.assertIn('name="English" value="%s"' % html.escape(job.final, quote=True).replace("&#x27;", "'"), updated)
         self.assertEqual(updated.count(job.final), 2)
         self.assertIn('name="French" value=""', updated)
+
+
+class HebrewKeyTests(unittest.TestCase):
+    def test_prompt_icon_keeps_the_frame_and_replaces_the_letter(self):
+        from pathlib import Path
+
+        from hebrew_keys import decode_alpha, repaint
+
+        source_path = Path(__file__).resolve().parent / ".work" / "keys" / "src" / "KEY.E.DDS"
+        if not source_path.exists():
+            self.skipTest("key icon source is not downloaded")
+        original = source_path.read_bytes()
+        painted = repaint(original, "KEY.E")
+        self.assertEqual(len(painted), len(original))
+        self.assertNotEqual(painted, original)
+        width, height, before = decode_alpha(original)
+        _, _, after = decode_alpha(painted)
+        self.assertEqual((width, height), (32, 32))
+
+        def ring(alpha):
+            total = 0
+            for y in range(height):
+                for x in range(width):
+                    if x < 4 or y < 4 or x >= width - 4 or y >= height - 4:
+                        if alpha[y * width + x] > 200:
+                            total += 1
+            return total
+
+        self.assertAlmostEqual(ring(before), ring(after), delta=8)
+        self.assertGreater(max(after[y * width + x] for y in range(12, 22) for x in range(10, 22)), 200)
 
 
 if __name__ == "__main__":

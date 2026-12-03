@@ -1,6 +1,14 @@
 # NMS Null Horizon Mod — Context / Handoff
 
-_Last updated: 2026-12-03 (Cursor: SDK, text hook for build 27085133, public git)_
+_Last updated: 2026-12-03 (Cursor: story sits in the game)_
+
+## 2026-12-03 the story is out of the game
+
+`GAMEDATA/MODS/NullHorizon` was removed. The loader, `dragons are cool`, and the sci-fi weapons source were left in place. The weapons mod was not in the game folder. `dragons are cool` now has the only text file and mission file, and those are the dragon and kobold lines only (`NH_HUNT`, `NH_WYRM`, no `NH_ACT1_AWAKEN`). Its pulse table and ship attack table were rebuilt from the current game with the wyrm rows and without the hail animals or the lattice profiles. Creature globals stayed at huge-predator health 3500 with the flying-lizard carcass, and that file moved into `dragons are cool`. The text-hook DLL stayed, because the kobold system draw is in it. The game was closed. Not playtested. A full quit and relaunch is required. `mods/dragons_are_cool/build.py` still writes the shared tables, which include the story, and that file was left alone because another claim owns it.
+
+## 2026-12-03 sci-fi weapons
+
+Six classes, ten weapons each, four tiers (C, B, A, S) on every weapon, twenty element fuels, twelve upgrades per weapon, and a charge bar that uses the mining-beam fields. Ultimate copies are patched only when horn, blood, and scale are priced products in the same item table; a second patch adds them if the dealer was written first. The dealer is a lived-in station placement at chance 0.4, never abandoned. The wheel cannot grow a new button. Saber and disc have no reach stat. CC0 clips are in `mods/sci_fi_weapons/animations/` (Quaternius saber, Kay Lousberg for the other five). The game still plays the vanilla swing. Build with `python3 mods/sci_fi_weapons/build.py`. Patch an unpacked tree with `python3 src/null_horizon/weapons.py`. One `LOCTABLE.MXML` per install; `--merge-loc` appends. MBINCompiler was not run. Not installed. Not playtested. Do not publish until Nimrod has.
 
 ## What this is
 An AI-NPC + interactive branching quest mod for **No Man's Sky** running on Nimrod's **Linux Mint** gaming PC under Steam Proton. Three core components:
@@ -27,6 +35,12 @@ An AI-NPC + interactive branching quest mod for **No Man's Sky** running on Nimr
 
 ---
 
+## 2026-12-03 dragons are cool
+
+Dragons, the void wyrm, and kobolds are their own mod, `GAMEDATA/MODS/dragons are cool`. Null Horizon keeps the story scenes. The two folders sit side by side on the gaming PC. Dragon and kobold models, items, air tables, and the NPC table are only in the dragon folder. The game keeps one text file and one mission file, so `LOCTABLE.MXML` and `MODMISSIONTABLE.MBIN` are the same in both folders and each copy has the story lines and the dragon lines. Creature globals, the pulse encounter table, and the ship attack table stay in Null Horizon, because the story edits those files too. The game was open during the move. Not playtested.
+
+The test slot, summary "At the Kobold station today", is still inside the Sehara-Iesh station. That system used to generate as Gek. The inhabited-system draw now stores a fourth result the same way as the three, and that people is named Kobold, so Sehara-Iesh may change people on the next launch. A save does not store which people own a system. The slot's current mission is now the void wyrm, so leaving the station and pulsing calls the wyrm into this system. Slots 1 through 4 were not edited. The game was closed for that write. Not playtested.
+
 ## 2026-12-03 installed for playtest
 
 The dragon and kobold cut is in the game's mod folder, compiled with MBINCompiler 7.15.2 against the current executable (build 27085133). That includes the story missions, the lifeless-world and settlement edits, the lattice ships, the dragon, the four kobold bodies, the knowledge stones, and the new recipes. Geometry streams are the `.MBIN.PC` files. The text hook now finds GetText at `0x2c4d3d0` and GetTextCStr at `0x2c4d5a0` on that executable. Not playtested. Quit the game completely and start it again before a replaced DLL loads.
@@ -35,7 +49,7 @@ The dragon and kobold cut is in the game's mod folder, compiled with MBINCompile
 
 ## 2026-12-03 kobolds, the wyrm's tongue, and more recipes
 
-The executable has nine race indexes. Kobolds occupy the unused one, so the NPC model list, the race scales, and the word-knowledge flags stay the right length. The player meets Kobolds: a talking kobold, and three more bodies in the world, a dragonblood, a half-dragon, and a dragonkin. Those meshes are CC0 Pixor models in `src/null_horizon/assets/kobolds/`. They are rigid. They stand on the Gek nodes at about a third of each Gek chance. Knowledge stones, those figures, and a stone crafted from forty ferrite dust teach one word of Koboxora, the language published by Yeva Agetuya at http://koboxora.free.fr/. The list is the published examples, including the site welcome Guteviniyesu. The lexicon is not copied into the mod, and it is not public domain.
+The executable has nine race indexes. Kobolds occupy the unused one, so the NPC model list, the race scales, and the word-knowledge flags stay the right length. The player meets Kobolds: a talking kobold, and three more bodies in the world, a dragonblood, a half-dragon, and a dragonkin. Those meshes are CC0 Pixor models in `src/null_horizon/assets/kobolds/`. They are rigid. Shared station posts wear the body of whichever people owns the system, and the kobold is that body on their own systems. The crowd and the shops on those stations also roll a kobold half the time, including on Gek, Korvax, and Vy'keen stations. Gek-only posts are left as they are. The inhabited-system draw now stores four results the same way. The fourth is named Kobold and wears the kobold scene. Diplomats is not that people. An uncharted system still stays empty. About one quarter of inhabited systems change people. A stone crafted from forty ferrite dust teaches one word of Koboxora, the language published by Yeva Agetuya at http://koboxora.free.fr/. The list is the published examples, including the site welcome Guteviniyesu. The lexicon is not copied into the mod, and it is not public domain.
 
 The void wyrm's first hail is Koboxora and has no offer. After every kobold word group is known, it speaks again and can consider the traveller. Accepting still gives the ship module and two corvette parts of every kind. The carcass also teaches a ship plate, corvette plating, wing, gun, and engine modules, a dashboard dragon head, a gun coat, a scale cloak, and a horn crown, plus a kit that unpacks one physical corvette part of every kind. The player still builds the hull. There is no breath, no ten-minute timer, and no finished fuel-free corvette. MBINCompiler was not run on this Mac. Not playtested. Do not publish until it has been. A full quit and relaunch is required.
 

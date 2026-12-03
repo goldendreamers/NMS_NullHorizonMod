@@ -523,7 +523,8 @@ class TestExtractedNullHorizonCore(unittest.TestCase):
         self.assertIn("Iris. The caches can burn.", xml)
         self.assertIn("Join my crew", xml)
         self.assertIn("you start alone", xml.lower())
-        entry_count = len(mod.LOC_ENTRIES) + len(mod.DRAGON_LOC_ENTRIES) + len(mod.KOBOLD_LOC_ENTRIES)
+        entry_count = len(mod.LOC_ENTRIES)
+        self.assertNotIn("Hunt a dragon", xml)
         for language in GAME_LANGUAGES:
             self.assertEqual(xml.count(f'name="{language}"'), entry_count)
         answer = xml.split('_id="NH_ACT1_OBJ"', 1)[1].split('value="TkLocalisationEntry"', 1)[0]

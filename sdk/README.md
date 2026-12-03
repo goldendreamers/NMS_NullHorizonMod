@@ -49,7 +49,7 @@ Keep `LOCTABLE.MXML` in the installed mod. A mission table, if you add one by ha
 WINEDLLOVERRIDES="xinput9_1_0=n,b" %command%
 ```
 
-On startup the DLL searches the mapped `.text` section of `NMS.exe`. On build 27085133 that search finds `GetText` at `0x2c4d3d0` and `GetTextCStr` at `0x2c4d5a0`. If a pattern matches zero times or more than once, the DLL logs that and does not patch the executable. Check an exe from your own machine with:
+On startup the DLL searches the mapped `.text` section of `NMS.exe`. On build 27085133 that search finds `GetText` at `0x2c4d3d0`, `GetTextCStr` at `0x2c4d5a0`, and the inhabited-system race draw at `0x135a9a7`. That draw was `(seed * 3) >> 32`, so a system was Gek, Vy'keen, or Korvax. The hook changes the multiply to 4 and stores 0, 1, 2, or 3 the same way those three are stored. The fourth result is not rewritten into Diplomats. The lifeform switch that only accepted the three is given a fourth branch, and the race name it asks for next is returned as Kobold. In this repository that people wears the kobold scene. About one quarter of inhabited systems therefore change people. An uncharted system still stores race 7 and stays empty. If a pattern matches zero times or more than once, the DLL logs that and does not patch that site. Check an exe from your own machine with:
 
 ```bash
 ./nms-sdk hook "/path/to/NMS.exe"
@@ -77,6 +77,6 @@ Do not commit the vanilla tables.
 
 ## What this toolkit does not do
 
-It does not edit terrain, place objects in a world by clicking, or compile a script that runs inside the game. The executable has nine race values. A tenth race does not fit. Product and model ids that the game stores in a 16-byte field stay at 15 characters. Geometry from this packer does not flap, and it does not play a skeleton. Ride speed edited in the creature globals is shared by every mount.
+It does not edit terrain, place objects in a world by clicking, or compile a script that runs inside the game. The executable has nine race values. A tenth race does not fit. The hook can add a fourth result to the three-people system draw. That result is stored like the other three, and the name returned for it is Kobold. Product and model ids that the game stores in a 16-byte field stay at 15 characters. Geometry from this packer does not flap, and it does not play a skeleton. Ride speed edited in the creature globals is shared by every mount.
 
 The dragon and kobold content in this repository has not been playtested.

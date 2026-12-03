@@ -1,0 +1,247 @@
+{
+  "mods": [
+    {
+      "id": "null-horizon",
+      "name": "Null Horizon",
+      "kind": "mod",
+      "description": "The story mod. It is separate from this loader.",
+      "where": "The story files go in GAMEDATA/MODS. The text hook is a separate file, Binaries/xinput9_1_0.dll. This loader deploys only the GAMEDATA part, and only for the save you enable.",
+      "run": "Enable it on a modded save, deploy, quit the game completely, then start it again. On Proton the text hook needs the launch option WINEDLLOVERRIDES=\"xinput9_1_0=n,b\" %command%.",
+      "notes": "There is no public zip. Do not let Zero-G VR or another Binaries mod replace xinput9_1_0.dll. If mission text shows raw NH_ ids, that DLL was overwritten. LOCTABLE.MXML and MODMISSIONTABLE.MBIN are shared with Dragons are cool because the game keeps one of each."
+    },
+    {
+      "id": "dragons-are-cool",
+      "name": "Dragons are cool",
+      "kind": "mod",
+      "description": "Dragons, the void wyrm, and kobolds. It is separate from Null Horizon and from this loader.",
+      "where": "Its own folder in GAMEDATA/MODS, beside Null Horizon. This loader deploys it only for a save that has it turned on.",
+      "run": "Enable it on a modded save, deploy, quit the game completely, and start it again. Build the folder from this project with python3 mods/dragons_are_cool/build.py before installing.",
+      "notes": "There is no public zip. LOCTABLE.MXML and MODMISSIONTABLE.MBIN match the Null Horizon copies, because the game loads one of each. Creature globals, the pulse encounter table, and the ship attack table stay in Null Horizon."
+    },
+    {
+      "id": "hebrew",
+      "name": "Hebrew",
+      "kind": "mod",
+      "description": "The Hebrew language mod. It is separate from Null Horizon and from this loader.",
+      "where": "A Hebrew folder in GAMEDATA/MODS. Language banks are stored under Hebrew names. Key icons sit in keycaps until the Hebrew setting is on.",
+      "run": "Install this mod. On the Saves page choose Hebrew or English, then deploy, quit, and start the game. Leave the game's own language menu on English. That menu has no Hebrew line, so this switch is the Hebrew setting.",
+      "notes": "There is no public zip. The Hebrew setting also writes Hebrew into the story, dragon, kobold, and weapon lines this project ships. The translation was machine-made and is not hand-proofread."
+    },
+    {
+      "id": "fast-actions",
+      "name": "Fast Actions",
+      "kind": "mod",
+      "description": "Shorter hold times for menus, crafting, transfers, and gathering. By Lo2k.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/1081",
+      "where": "One chosen folder from the zip, placed in GAMEDATA/MODS. Install the zip into this loader's library, enable it on a modded save, and deploy. Do not also install it by hand.",
+      "run": "The download has a Fast version and an Instant version. Use one of them. Quit the game and start it again. The game shows a mod warning before the save list.",
+      "notes": "Version 7.1 was updated on 23 February 2026. It edits GCUIGLOBALS.GLOBAL.MBIN. Another mod that edits that file needs the included AMUMSS lua, or one of them loses. Check Lo2k's status page after every game update. Nexus has no stable direct zip, so this loader does not download it.",
+      "version": "7.1"
+    },
+    {
+      "id": "better-rewards",
+      "name": "Better Rewards",
+      "kind": "mod",
+      "description": "More units, nanites, Quicksilver, words, and gathered resources. By MrTrack.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/1460",
+      "where": "Extract the folder into GAMEDATA/MODS. Through this loader, install the zip you downloaded, enable it on a modded save, and deploy.",
+      "run": "Quit and relaunch. Back up the save first. Do not use it on a new or returning expedition until the author has updated the mod for that expedition.",
+      "notes": "Updated by the author for game 7.14, Steam build 26540391, on 10 November 2026. It edits REWARDTABLE.MBIN, EXPEDITIONREWARDTABLE.MBIN, and GCGAMEPLAYGLOBALS.GLOBAL.MBIN, so another mod that edits those files will clash. The page still mentions DISABLEMODS.TXT inside PCBANKS. That folder does not load mods. Use GAMEDATA/MODS.",
+      "version": "7.14"
+    },
+    {
+      "id": "faster-scanning",
+      "name": "Faster Scanning",
+      "kind": "mod",
+      "description": "Shorter analysis-visor scans, with a 1 second option and an instant option. By Flugelwulff.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/2284",
+      "where": "The chosen speed folder goes in GAMEDATA/MODS. Through this loader, install the zip you downloaded, enable it on a modded save, and deploy.",
+      "run": "Pick one speed from the download. Quit and relaunch. A lua file is included for AMUMSS if you need to merge it with another mod.",
+      "notes": "Version 7.14 was updated on 11 November 2026. This is the long-running Flugelwulff mod. A different, smaller Faster Scanning by NilOutput is a separate Nexus page and is not this entry.",
+      "version": "7.14"
+    },
+    {
+      "id": "jjs-better-ships",
+      "name": "JJs Better Ships",
+      "kind": "mod",
+      "description": "Removes C class ships and makes S class ships common. By JJhookah.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/547",
+      "where": "Open the zip, then copy the inner JJs.Better.Ships folder into GAMEDATA/MODS. Do not leave an extra wrapper folder around it. Through this loader, install that folder.",
+      "run": "Use only one version at a time. The optional no-shuttles download is a different choice, not a second mod to stack. Quit and relaunch.",
+      "notes": "Version 5.4 was updated on 10 September 2026 for Cosmos, and the author says it is compatible with Forsaken. It edits INVENTORYTABLE.MBIN and AISPACESHIPMANAGER.MBIN. The author says not to combine it with Massive Fleet.",
+      "version": "5.4"
+    },
+    {
+      "id": "black-space",
+      "name": "Black Space",
+      "kind": "mod",
+      "description": "Replaces the coloured space sky with black space. By Lo2k.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/1471",
+      "where": "One chosen folder in GAMEDATA/MODS. Through this loader, install the zip you downloaded, enable it on a modded save, and deploy.",
+      "run": "Choose Black Space or Black Space plus nebulae. No Stars is a separate optional folder. Quit and relaunch.",
+      "notes": "Version 4.6 was updated on 9 November 2026. The author says only the No Stars part needed that 7.14 update, and the other two were already fine at 4.4. It edits SPACESKYCOLOURS.MBIN and SPACERARESKYCOLOURS.MBIN. Check Lo2k's status page after a game update.",
+      "version": "4.6"
+    },
+    {
+      "id": "jetpack-enhanced",
+      "name": "Jetpack Enhanced",
+      "kind": "mod",
+      "description": "A changed jetpack. Current page version is COSMOS.a.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/1213",
+      "where": "Copy the whole Jetpack - Enhanced folder from the zip into GAMEDATA/MODS. Globals and METADATA stay inside that folder. Through this loader, install that folder, not an older pak.",
+      "run": "Disable any older Jetpack Enhanced first. Do not install the same version both by hand and with Vortex. Quit and relaunch. In Vortex, use the current mod type, not Deprecated PAK.",
+      "notes": "The current page is version COSMOS.a. The old PCBANKS/MODS location does not load it.",
+      "version": "COSMOS.a"
+    },
+    {
+      "id": "clouds-sun-and-fog",
+      "name": "Clouds Sun and Fog",
+      "kind": "mod",
+      "description": "Clouds, sun, fog, and an optional longer day. By Silent369.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/2125",
+      "where": "One day-length folder in GAMEDATA/MODS. The choices run from 30 minutes to 48 hours. Through this loader, install the one zip you chose.",
+      "run": "Quit and relaunch. After adding it, delete Binaries/SETTINGS/GCMODSETTINGS.MXML so the game rebuilds the load order. The game recreates that file.",
+      "notes": "Version 6.6 was updated for game 7.13 on 4 November 2026. It edits GCGRAPHICSGLOBALS.GLOBAL.MBIN, GCENVIRONMENTGLOBALS.GLOBAL.MBIN, GCSKYGLOBALS.GLOBALS.MBIN, and the two deferred pipeline BIN files. LOD edits were removed. It was made with AMUMSS.",
+      "version": "6.6"
+    },
+    {
+      "id": "auto-scanner-plus",
+      "name": "Auto Scanner Plus",
+      "kind": "mod",
+      "description": "Scans planet objects and structures inside a range.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/2600",
+      "where": "Its folder in GAMEDATA/MODS. Through this loader, install the zip you downloaded, enable it on a modded save, and deploy.",
+      "run": "Quit and relaunch. Delete Binaries/SETTINGS/GCMODSETTINGS.MXML if the new folder does not show up in the game's mod list. The game recreates that file.",
+      "notes": "The page is version 5.8. It is a loose-file mod. A mod last updated before 29 January 2025 will not load on the current game, so check the page date before you install an older copy.",
+      "version": "5.8"
+    },
+    {
+      "id": "vr-ship-control-tweaks",
+      "name": "VR Ship Control Tweaks",
+      "kind": "mod",
+      "description": "Less sensitive VR ship sticks and a longer throttle travel. By Aceship.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/3738",
+      "where": "Extract so the game has GAMEDATA/MODS/VR Ship Control Tweaks/GLOBALS/gcspaceshipglobals.global.EXML. Through this loader, that EXML stays inside the deployed folder.",
+      "run": "Quit and relaunch in VR. Edit HandControllerExtents and HandControllerValueMultiplier for the stick, and HandControllerThrottleDistance for the throttle, in that EXML.",
+      "notes": "Version 0.1, uploaded 6 September 2025. The author tested an S-class corvette. A less agile ship needs a larger hand movement. It stacks with Null Horizon's mission files because it does not edit those files.",
+      "version": "0.1"
+    },
+    {
+      "id": "cleanhud-vr",
+      "name": "CleanHUD VR",
+      "kind": "mod",
+      "description": "A VR HUD cleanup. This project leaves it out of the VR stack.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/2822",
+      "where": "Its own folder in GAMEDATA/MODS, if you still choose to use it. Do not combine it with other mods that edit the same global files.",
+      "run": "Quit and relaunch. Prefer the VR Direction Fix plugin for the room-scale HUD instead of this one.",
+      "notes": "It edits several global files and can fight Null Horizon and other global mods. Registered so the clash is visible. It is not part of the VR pack in this project."
+    },
+    {
+      "id": "vr-ship-panel-functions",
+      "name": "VR Ship Panel Functions",
+      "kind": "mod",
+      "description": "An older unfinished ship-panel mod. This project leaves it out.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/1423",
+      "where": "Only in GAMEDATA/MODS if you knowingly install that old download. It is not a current recommendation.",
+      "run": "Do not add it to a new save. It is registered so it is not mistaken for VR Ship Control Tweaks.",
+      "notes": "The project VR pack marks this as older and unfinished. Use VR Ship Control Tweaks for ship-hand feel."
+    },
+    {
+      "id": "vr-direction-fix",
+      "name": "VR Direction Fix",
+      "kind": "plugin",
+      "description": "Room-scale VR: the HUD, menus, and interactions follow your head. By the VR Direction Fix author.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/4713",
+      "where": "Not GAMEDATA/MODS. Copy the x64 Ultimate ASI Loader winmm.dll named on the mod page into No Man's Sky/Binaries. Then copy this download's Binaries folder onto the game so you get Binaries/plugins/VRDirectionFix.asi and VRDirectionFix.ini.",
+      "run": "Start the game in VR. Flat mode is left alone. The Boarding Assistant can be changed or turned off in the ini.",
+      "notes": "It does not replace xinput9_1_0.dll, so it can sit beside Null Horizon's text hook. The page says it works on 7.1x Forsaken and 7.06 Cosmos. The author plays the GOG copy and says the Steam copy should work. If a game update breaks one hook, that part turns itself off. Set Log=1 in the ini to see which. This loader will not download it into the mod library.",
+      "version": "1.2.0"
+    },
+    {
+      "id": "opencomposite-nms-vr",
+      "name": "OpenComposite for NMS VR",
+      "kind": "plugin",
+      "description": "Runs No Man's Sky VR through Virtual Desktop VDXR and skips SteamVR. By J0ta4p3.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/4363",
+      "where": "Not GAMEDATA/MODS. Close the game and SteamVR. Back up Binaries/openvr_api.dll. Copy openvr_api.dll and opencomposite.ini from the download into No Man's Sky/Binaries.",
+      "run": "Keep Steam running, but do not let SteamVR open. In Virtual Desktop select VDXR. Wake both controllers, then start the game in VR.",
+      "notes": "Quest headset with Virtual Desktop only. Tested on a Quest 3S and the Steam copy. Game Pass is not confirmed. If a controller is asleep at launch, button icons become warning triangles: quit, wake both, and start again. Do not combine it with the SteamVR build of Zero-G. The optional controller tool is a separate program and does not install this DLL. Source: https://github.com/j0ta4p3265-droid/no-mans-sky-vr-controller-tool",
+      "version": "1"
+    },
+    {
+      "id": "zero-g-vr",
+      "name": "Zero-G VR",
+      "kind": "plugin",
+      "description": "Free-axis spacewalking in VR. By the Zero-G VR author.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/4759",
+      "where": "Not GAMEDATA/MODS. Unpack the zip into No Man's Sky/Binaries and allow the overwrite. It is a VR DLL replacement. Do not let it replace Binaries/xinput9_1_0.dll if Null Horizon is installed.",
+      "run": "Start in VR with Show Body in VR turned off. The added controls work only during a spacewalk. They stop inside a ship or on the ground.",
+      "notes": "Use either the OpenComposite build or the SteamVR build, not both. Version 1.2 is the 7.13 SteamVR update. Rotation defaults to 150 degrees per second in opencomposite.ini or zerogvr-steamvr.ini. Go slowly if you get motion sick. The author says it was made with AI assistance. Install it by hand. This loader will not put it in the mod library.",
+      "version": "1.2"
+    },
+    {
+      "id": "amumss",
+      "name": "AMUMSS",
+      "kind": "tool",
+      "description": "Builds a mod from lua scripts. It is not a mod manager and not a game mod.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/2626",
+      "where": "Its own folder, such as C:\\AMUMSS. Not the Desktop, Downloads, or Documents, and no accented letters in the path. Unzip the latest AMUMSS.7z from the GitHub releases with 7-Zip.",
+      "run": "Run BUILDMOD.bat until it stops offering updates. Put lua scripts in the ModScript folder it creates. Copy the mod folder it builds into GAMEDATA/MODS, or install that built folder with this loader.",
+      "notes": "Needs the .NET 8 x64 Desktop Runtime from https://dotnet.microsoft.com/download/dotnet/8.0 . Other .NET versions are not a substitute. Antivirus may quarantine it; add an exception before you run it. Releases: https://github.com/HolterPhylo/AMUMSS/releases . It does not run on Linux. On Linux use nmsbonker instead.",
+      "version": "5.6.2.0W"
+    },
+    {
+      "id": "mbincompiler",
+      "name": "MBINCompiler",
+      "kind": "tool",
+      "description": "Converts the game's MBIN files to text and back. It is not a game mod.",
+      "page": "https://github.com/monkeyman192/MBINCompiler",
+      "where": "Anywhere outside the game. Do not put the exe in GAMEDATA/MODS.",
+      "run": "Drag an MBIN onto MBINCompiler.exe to get MXML. Edit it, then drag the MXML back onto the exe. Ship the compiled MBIN, or rename MXML to EXML. Raw MXML does not load, except LocTable.MXML.",
+      "notes": "The project asks for .NET 8 and also publishes .NET 10 builds. The runtime must match the build you downloaded. Each build matches one game version. A file from an older build may not decompile after a game update. Unpack the game files before you decompile them. AMUMSS downloads this tool for you."
+    },
+    {
+      "id": "nomnom",
+      "name": "NomNom",
+      "kind": "tool",
+      "description": "A save editor. It is not a game mod. By zencq.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/1566",
+      "where": "Its own folder. Run NomNom.exe from there. Do not put it in GAMEDATA/MODS or in this loader's library.",
+      "run": "On first start, point it at the HelloGames NMS save folder if it does not find one. Pick a slot. It keeps its own backups. Make a separate copy of the save first.",
+      "notes": "The Nexus page requires the .NET 10 Desktop Runtime. The setup installer adds missing requirements. Each release matches a game version and is meant to stay usable back to Beyond 2.11, but a newer game can break it. Windows is the supported system. The author points Linux users at WineZGUI on Flathub. Source and releases: https://github.com/zencq/nomnom",
+      "version": "7.10.0"
+    },
+    {
+      "id": "nmsbonker",
+      "name": "nmsbonker",
+      "kind": "tool",
+      "description": "Builds and merges AMUMSS lua scripts on Linux or Windows. It is not a game mod.",
+      "page": "https://github.com/ushineko/nmsbonker",
+      "where": "On the computer, outside the game. It writes one merged mod folder into GAMEDATA/MODS.",
+      "run": "Point it at a Steam copy, including a Proton install on Linux. It runs the lua scripts against the installed game files, merges the enabled scripts into one folder, and deploys that folder. Quit the game before you deploy, then start it again.",
+      "notes": "The game keeps one copy of a shared file, so two mod folders that edit the same file cannot both apply. This tool merges them first. AMUMSS itself is Windows batch tooling and does not run on Linux or under Wine. nmsbonker downloads the MBINCompiler release that matches the installed game."
+    },
+    {
+      "id": "lo2k-mods-status",
+      "name": "Lo2k's Mods Status",
+      "kind": "tool",
+      "description": "A compatibility chart for Lo2k's mods. It contains no mod files.",
+      "page": "https://www.nexusmods.com/nomanssky/mods/880",
+      "where": "A Nexus page only. There is nothing to install.",
+      "run": "Open it after every game update before using Fast Actions, Black Space, or any other Lo2k mod. The game version is in the lower left of the main menu.",
+      "notes": "Yellow on that page means the mod should work. Orange means it probably does not, or it is missing something from the latest update. The experimental branch can lag behind the public branch.",
+      "version": "7.05"
+    },
+    {
+      "id": "nms-vr-controller-tool",
+      "name": "NMS VR Controller Tool",
+      "kind": "tool",
+      "description": "A Windows program that edits the OpenComposite VDXR controller settings. It is not a game mod.",
+      "page": "https://github.com/j0ta4p3265-droid/no-mans-sky-vr-controller-tool",
+      "where": "Extract the release zip to its own folder. Do not put it inside No Man's Sky, and do not put it in GAMEDATA/MODS.",
+      "run": "Close the game. Run No Man's Sky VR Controller Tool.exe. Confirm the game folder, change the bindings or stick settings, click Save, then start the game again.",
+      "notes": "It is the optional companion for OpenComposite for NMS VR. It does not install or replace openvr_api.dll. Keep your own backup of that DLL. The release checked with the OpenComposite page is v0.1.0: https://github.com/j0ta4p3265-droid/no-mans-sky-vr-controller-tool/releases/tag/v0.1.0",
+      "version": "0.1.0"
+    }
+  ]
+}

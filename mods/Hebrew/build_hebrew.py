@@ -3,6 +3,8 @@
 
 The English MXML banks live in mods/Hebrew/.work/src (not part of the
 install). The installable result is mods/Hebrew/GAMEDATA/MODS/Hebrew.
+Compiled banks are stored as NMS_*_HEBREW.MBIN. The loader publishes
+English filenames only while the Hebrew setting is on.
 """
 
 import argparse
@@ -19,6 +21,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from hebrew_keys import build_keys
 from hebrew_loc import apply_table, finish, prepare, repair_stored
 
 ROOT = Path(__file__).resolve().parent
@@ -28,7 +31,7 @@ CACHE = WORK / "cache-v1.jsonl"
 MXML_OUT = WORK / "mxml"
 INSTALL = ROOT / "GAMEDATA" / "MODS" / "Hebrew"
 LANGUAGE = INSTALL / "LANGUAGE"
-FONT_PATH = INSTALL / "FONTS" / "GAME" / "GAMEFONT.TTF"
+FONT_PATH = INSTALL / "font" / "GAMEFONT.TTF"
 COMPILER = WORK / "tools" / "MBINCompiler-macOS" / "MBINCompiler"
 DOTNET = WORK / "dotnet"
 
@@ -45,7 +48,7 @@ _BANKS = (
     "NMS_LOC10_ENGLISH.MXML",
 )
 
-_LATIN_FONT = "https://cdn.jsdelivr.net/fontsource/fonts/noto-sans@5.2.5/latin-400-normal.ttf"
+_LATIN_FONT = "https://cdn.jsdelivr.net/gh/googlefonts/roboto@main/src/hinted/Roboto-Regular.ttf"
 _HEBREW_FONT = "https://cdn.jsdelivr.net/fontsource/fonts/noto-sans-hebrew@5.2.5/hebrew-400-normal.ttf"
 
 
@@ -183,10 +186,13 @@ def compile_banks(paths):
             existing.unlink()
         subprocess.check_call([str(COMPILER), str(path)], cwd=str(path.parent), env=env)
         mbin = path.with_suffix(".MBIN")
-        shutil.copy2(mbin, LANGUAGE / mbin.name)
-        us_name = mbin.name.replace("_ENGLISH.MBIN", "_USENGLISH.MBIN")
-        shutil.copy2(mbin, LANGUAGE / us_name)
-        print("installed %s and %s" % (mbin.name, us_name), flush=True)
+        hebrew_name = mbin.name.replace("_ENGLISH.MBIN", "_HEBREW.MBIN")
+        shutil.copy2(mbin, LANGUAGE / hebrew_name)
+        for stale_name in (mbin.name, mbin.name.replace("_ENGLISH.MBIN", "_USENGLISH.MBIN")):
+            stale = LANGUAGE / stale_name
+            if stale.exists() and stale.name != hebrew_name:
+                stale.unlink()
+        print("installed %s" % hebrew_name, flush=True)
 
 
 def _download(url, dest):
@@ -199,40 +205,77 @@ def _download(url, dest):
 
 
 def build_font():
-    from fontTools.merge import Merger
+    """Add Hebrew letters to Roboto, which is the face the menu already loads.
+
+    A tiny Noto subset made every Hebrew letter draw as an empty box.
+    """
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+    from fontTools.pens.transformPen import TransformPen
     from fontTools.ttLib import TTFont
 
-    latin = WORK / "fonts" / "NotoSans-Regular.ttf"
+    latin = WORK / "fonts" / "Roboto-Regular.ttf"
     hebrew = WORK / "fonts" / "NotoSansHebrew-Regular.ttf"
     _download(_LATIN_FONT, latin)
     _download(_HEBREW_FONT, hebrew)
-    merged = Merger().merge([str(latin), str(hebrew)])
-    name = merged["name"]
-    for record in name.names:
-        if record.nameID == 1:
-            record.string = "Roboto"
-        elif record.nameID == 2:
-            record.string = "Regular"
-        elif record.nameID == 4:
-            record.string = "Roboto Regular"
-        elif record.nameID == 6:
-            record.string = "Roboto-Regular"
-        elif record.nameID == 16:
-            record.string = "Roboto"
+    base = TTFont(str(latin))
+    extra = TTFont(str(hebrew))
+    scale = base["head"].unitsPerEm / extra["head"].unitsPerEm
+    source = extra.getBestCmap() or {}
+    tables = [table for table in base["cmap"].tables if table.format in (4, 12)]
+    if not tables:
+        raise RuntimeError("Roboto has no Unicode cmap")
+    glyf = base["glyf"]
+    metrics = base["hmtx"].metrics
+    order = base.getGlyphOrder()
+    added = 0
+    for codepoint, glyph_name in sorted(source.items()):
+        if not (0x0590 <= codepoint <= 0x05FF) or any(codepoint in table.cmap for table in tables):
+            continue
+        recorded = DecomposingRecordingPen(extra.getGlyphSet())
+        extra.getGlyphSet()[glyph_name].draw(recorded)
+        pen = TTGlyphPen(None)
+        recorded.replay(TransformPen(pen, (scale, 0, 0, scale, 0, 0)))
+        name = "heb%04X" % codepoint
+        glyf[name] = pen.glyph()
+        advance, left = extra["hmtx"][glyph_name]
+        metrics[name] = (int(round(advance * scale)), int(round(left * scale)))
+        order.append(name)
+        for table in tables:
+            table.cmap[codepoint] = name
+        added += 1
+    final = []
+    seen = set()
+    for name in order:
+        if name in glyf.glyphs and name not in seen:
+            final.append(name)
+            seen.add(name)
+    for name in glyf.glyphs:
+        if name not in seen:
+            final.append(name)
+            seen.add(name)
+    glyf.glyphOrder = final
+    base.setGlyphOrder(final)
+    base["maxp"].numGlyphs = len(final)
+    base["hhea"].numberOfHMetrics = len(final)
+    ranges = base["OS/2"]
+    ranges.ulUnicodeRange1 |= 0x800
+    ranges.usLastCharIndex = max(ranges.usLastCharIndex, 0x05FF)
     FONT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    merged.save(str(FONT_PATH))
+    base.save(str(FONT_PATH))
     font = TTFont(str(FONT_PATH))
     cmap = font.getBestCmap() or {}
     missing = [cp for cp in (0x41, 0x5A, 0x30, 0x25, 0x05D0, 0x05EA) if cp not in cmap]
     if missing:
         raise RuntimeError("font is missing codepoints %s" % missing)
-    print("font %s (%s bytes)" % (FONT_PATH, FONT_PATH.stat().st_size), flush=True)
+    print("font %s (%s bytes, %s hebrew glyphs)" % (FONT_PATH, FONT_PATH.stat().st_size, added), flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", action="append", default=[], help="bank filename, repeatable")
     parser.add_argument("--skip-font", action="store_true")
+    parser.add_argument("--skip-keys", action="store_true")
     parser.add_argument("--skip-compile", action="store_true")
     args = parser.parse_args()
     banks = tuple(args.only) if args.only else _BANKS
@@ -242,6 +285,8 @@ def main():
 
     if not args.skip_font:
         build_font()
+    if not args.skip_keys:
+        build_keys()
 
     table = {source: repair_stored(source, rendered) for source, rendered in load_cache().items()}
     sources = []
